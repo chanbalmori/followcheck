@@ -9,62 +9,150 @@
 <title>FollowCheck: compare Instagram exports locally</title>
 <link rel="icon" href="data:,">
 <style>
-:root{--bg:#f6f6fa;--card:#fff;--text:#191b23;--muted:#626779;--line:#e1e2ea;--accent:#5b45d6;--on:#fff;--mutual:#168a5b;--nfb:#d0453e;--fan:#2474c6;color-scheme:light}
-:root[data-theme=dark]{--bg:#101116;--card:#191b23;--text:#edeef4;--muted:#a1a6b8;--line:#2d303c;--accent:#a596ff;--on:#14121f;--mutual:#43c08a;--nfb:#ff7b72;--fan:#66b0f5;color-scheme:dark}
+:root{
+  --bg:#f4f5f9;--bg-glow:radial-gradient(900px 420px at 50% -120px,rgba(91,69,214,.14),transparent 70%);
+  --card:#ffffff;--card-soft:#f8f9fc;--text:#141720;--muted:#5e6478;--line:#e2e5ef;
+  --accent:#5b45d6;--accent-soft:rgba(91,69,214,.11);--on:#ffffff;
+  --mutual:#158057;--mutual-soft:rgba(21,128,87,.12);
+  --nfb:#c93b35;--nfb-soft:rgba(201,59,53,.12);
+  --fan:#1e6ec2;--fan-soft:rgba(30,110,194,.12);
+  --shadow:0 1px 2px rgba(20,23,32,.04),0 8px 24px rgba(20,23,32,.04);
+  color-scheme:light
+}
+:root[data-theme=dark]{
+  --bg:#0d0f14;--bg-glow:radial-gradient(920px 420px at 50% -120px,rgba(165,150,255,.16),transparent 70%);
+  --card:#151821;--card-soft:#1b1f2b;--text:#eef0f7;--muted:#9fa6bd;--line:#282d3d;
+  --accent:#a596ff;--accent-soft:rgba(165,150,255,.15);--on:#12101d;
+  --mutual:#42c28b;--mutual-soft:rgba(66,194,139,.14);
+  --nfb:#ff7b72;--nfb-soft:rgba(255,123,114,.14);
+  --fan:#66b0f5;--fan-soft:rgba(102,176,245,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.28),0 12px 28px rgba(0,0,0,.24);
+  color-scheme:dark
+}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:960px;margin:0 auto;padding:16px}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-h1{font-size:1.4rem;margin:0}h2{font-size:1.05rem;margin:0 0 8px}
-code{overflow-wrap:anywhere}
+body{
+  margin:0;min-height:100dvh;
+  background:var(--bg-glow),var(--bg);
+  color:var(--text);
+  font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased
+}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 18px 48px}
+header{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  padding-bottom:14px;border-bottom:1px solid var(--line)
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--fan)));
+  color:var(--on);font-weight:800;font-size:1.05rem;box-shadow:var(--shadow)
+}
+h1{font-size:1.35rem;letter-spacing:-.02em;margin:0;line-height:1.2}
+h2{font-size:1.05rem;letter-spacing:-.01em;margin:0 0 6px}
+code{overflow-wrap:anywhere;background:var(--card-soft);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.88em}
 p{margin:6px 0}.muted{color:var(--muted)}
-button,select,input[type=search]{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
-button{cursor:pointer}button:hover:not(:disabled){border-color:var(--accent)}
+.privacy-pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--mutual);
+  background:var(--mutual-soft);border:1px solid color-mix(in srgb,var(--mutual) 30%,transparent);
+  border-radius:99px;padding:2px 10px;margin-top:4px;font-weight:600
+}
+button,select,input[type=search]{
+  font:inherit;color:inherit;background:var(--card-soft);
+  border:1px solid var(--line);border-radius:10px;padding:8px 13px;
+  transition:border-color .15s,background .15s,transform .08s
+}
+button{cursor:pointer;font-weight:500}
+button:hover:not(:disabled){border-color:var(--accent);background:var(--card)}
+button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{opacity:.45;cursor:default}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button.primary:hover:not(:disabled){filter:brightness(1.06)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
-#drop{border:2px dashed var(--line);text-align:center;padding:28px 16px}
-body.dragging #drop{border-color:var(--accent)}
-#drop .row{justify-content:center;margin-top:12px}
-.status{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
-.chip{border:1px solid var(--line);border-radius:99px;padding:2px 12px;font-size:.85rem}
-.chip.ok{border-color:var(--mutual);color:var(--mutual)}
-#messages p{color:var(--nfb);overflow-wrap:anywhere}
-ol{padding-left:22px;margin:8px 0}li{margin:4px 0}
-summary{cursor:pointer;font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:14px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.kpi b{display:block;font-size:1.7rem;font-variant-numeric:tabular-nums}
-.kpi span{font-size:.85rem;color:var(--muted)}
-.bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--line)}
-.bar i{display:block;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:.88rem}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:18px;margin-top:14px;box-shadow:var(--shadow)
+}
+#drop{
+  border:2px dashed var(--line);text-align:center;padding:30px 20px;
+  transition:border-color .18s,background .18s,padding .2s
+}
+body.dragging #drop{border-color:var(--accent);background:var(--accent-soft)}
+#drop.compact{padding:18px 20px}
+#drop .row{justify-content:center;margin-top:14px}
+.status{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chip{
+  border:1px solid var(--line);background:var(--card-soft);
+  border-radius:99px;padding:4px 12px;font-size:.84rem;font-weight:500
+}
+.chip.ok{border-color:color-mix(in srgb,var(--mutual) 45%,transparent);background:var(--mutual-soft);color:var(--mutual)}
+#messages p{color:var(--nfb);overflow-wrap:anywhere;font-size:.9rem}
+ol{padding-left:22px;margin:10px 0}li{margin:5px 0}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;justify-content:space-between}
+summary::after{content:"+";font-size:1.2rem;color:var(--muted)}
+details[open] summary::after{content:"-"}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:14px}
+.kpi{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:14px 16px;box-shadow:var(--shadow)
+}
+.kpi b{display:block;font-size:1.75rem;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.82rem;color:var(--muted);margin-top:4px;display:block}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--card-soft);border:1px solid var(--line)}
+.bar i{display:block;height:100%;transition:width .35s ease}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:.88rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.explorer-head{
+  position:sticky;top:0;z-index:5;background:var(--card);
+  margin:-18px -18px 14px;padding:16px 18px 14px;
+  border-bottom:1px solid var(--line);border-radius:16px 16px 0 0
+}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
-.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
-.controls{margin:12px 0}.controls input[type=search]{flex:1;min-width:180px}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+.controls{margin:12px 0 0}.controls input[type=search]{flex:1;min-width:190px}
+.check-pill{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--muted);padding:4px 8px;border-radius:8px;background:var(--card-soft);border:1px solid var(--line)}
 #list{list-style:none;padding:0;margin:0}
-#list li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:9px 0;margin:0}
+#list li{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  border-top:1px solid var(--line);padding:10px 4px;margin:0
+}
+.avatar{
+  width:34px;height:34px;border-radius:99px;flex:0 0 34px;
+  display:grid;place-items:center;font-size:.78rem;font-weight:700;
+  background:var(--accent-soft);color:var(--accent);border:1px solid var(--line)
+}
 .who{flex:1;min-width:170px;overflow-wrap:anywhere}
-.who a,.who strong{color:inherit;font-weight:600}
-.who small{display:block;color:var(--muted)}
-#list button{padding:4px 10px;font-size:.85rem}
-.pager{justify-content:space-between;margin-top:12px}
-dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;max-width:540px;width:calc(100% - 32px);padding:20px}
-dialog::backdrop{background:rgba(0,0,0,.55)}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+.who a,.who strong{color:inherit;font-weight:600;text-decoration:none}
+.who a:hover{text-decoration:underline;color:var(--accent)}
+.who small{display:block;color:var(--muted);font-size:.8rem}
+#list button{padding:5px 11px;font-size:.84rem}
+.pager{justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+dialog{
+  background:var(--card);color:var(--text);border:1px solid var(--line);
+  border-radius:16px;max-width:560px;width:calc(100% - 32px);padding:22px;box-shadow:var(--shadow)
+}
+dialog::backdrop{background:rgba(6,8,14,.62)}
+#toast{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+  background:var(--text);color:var(--bg);padding:9px 16px;border-radius:10px;
+  opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;font-weight:500;z-index:20
+}
 #toast.show{opacity:1}
+footer{margin-top:20px;font-size:.86rem}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <div>
-    <h1>FollowCheck</h1>
-    <div class="muted">Your files stay in this browser. No uploads, no login.</div>
+  <div class="brand">
+    <div class="logo" aria-hidden="true">FC</div>
+    <div>
+      <h1>FollowCheck</h1>
+      <div class="muted">Compare Instagram JSON exports locally in your browser.</div>
+      <div class="privacy-pill">100% local • No uploads • No login</div>
+    </div>
   </div>
   <div class="row">
     <button id="helpBtn" type="button">How to Export</button>
@@ -77,7 +165,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <main>
   <section class="card" id="drop" aria-label="Load files">
     <h2>Drop your Instagram JSON files here</h2>
-    <p class="muted">Add <code>following.json</code> and <code>followers_1.json</code> (plus followers_2.json and so on, if you have them). You can also drop the unzipped export folder.</p>
+    <p class="muted">Add <code>following.json</code> and <code>followers_1.json</code> (plus <code>followers_2.json</code> and so on, if you have them). You can also drop the unzipped export folder.</p>
     <div class="row">
       <button id="pickBtn" class="primary" type="button">Choose files</button>
       <button id="sampleBtn" type="button">Load Sample Data</button>
@@ -112,21 +200,23 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     </section>
 
     <section class="card">
-      <div class="tabs" id="tabs" role="group" aria-label="List"></div>
-      <div class="row controls">
-        <input id="search" type="search" placeholder="Search usernames" aria-label="Search usernames">
-        <select id="sort" aria-label="Sort">
-          <option value="az">Username A to Z</option>
-          <option value="za">Username Z to A</option>
-          <option value="new">Newest first</option>
-          <option value="old">Oldest first</option>
-        </select>
-        <select id="size" aria-label="Rows per page">
-          <option value="25">25 per page</option>
-          <option value="50">50 per page</option>
-          <option value="100">100 per page</option>
-        </select>
-        <label><input id="hideDeleted" type="checkbox"> Hide __deleted__</label>
+      <div class="explorer-head">
+        <div class="tabs" id="tabs" role="group" aria-label="List"></div>
+        <div class="row controls">
+          <input id="search" type="search" placeholder="Search usernames" aria-label="Search usernames">
+          <select id="sort" aria-label="Sort">
+            <option value="az">Username A to Z</option>
+            <option value="za">Username Z to A</option>
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+          </select>
+          <select id="size" aria-label="Rows per page">
+            <option value="25">25 per page</option>
+            <option value="50">50 per page</option>
+            <option value="100">100 per page</option>
+          </select>
+          <label class="check-pill"><input id="hideDeleted" type="checkbox"> Hide __deleted__</label>
+        </div>
       </div>
       <div class="row">
         <button id="csvBtn" type="button">Export CSV</button>
@@ -143,7 +233,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     </section>
   </div>
 </main>
-<p class="muted">Not affiliated with or endorsed by Instagram or Meta.</p>
+<footer class="muted">Not affiliated with or endorsed by Instagram or Meta.</footer>
 </div>
 
 <dialog id="modal" aria-labelledby="modalTitle">
@@ -158,7 +248,6 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 'use strict';
 const $ = id => document.getElementById(id);
 
-/* Storage can be blocked (private mode etc.), so every access is guarded. */
 const store = {
   get(key, fallback) {
     try { const v = localStorage.getItem('followcheck.' + key); return v === null ? fallback : JSON.parse(v); }
@@ -172,7 +261,7 @@ const store = {
 
 const savedList = store.get('whitelist', []);
 const state = {
-  followerFiles: new Map(),   // file key -> entries
+  followerFiles: new Map(),
   following: null,
   sample: false,
   tab: 'nfb',
@@ -196,7 +285,6 @@ const TABS = [
 const isDeleted = u => u.startsWith('__deleted__');
 const isHandle = u => /^[a-z0-9._]{1,30}$/.test(u) && !isDeleted(u);
 
-/* ---------- Parsing ---------- */
 function usernameFromHref(href) {
   const m = /instagram\.com\/(?:_u\/)?([^/?#]+)/i.exec(href || '');
   return m ? m[1] : '';
@@ -207,14 +295,12 @@ function toEntries(records) {
   for (const r of records) {
     const s = r && Array.isArray(r.string_list_data) ? r.string_list_data[0] : null;
     if (!s) continue;
-    // followers files carry the name in "value"; following.json often uses "title".
     const name = String(s.value || r.title || usernameFromHref(s.href)).trim().toLowerCase();
     if (name) out.push({ u: name, t: Number(s.timestamp) || 0 });
   }
   return out;
 }
 
-/* Decide what a file is from its contents first, its name second. */
 function detect(data, filename) {
   const name = filename.toLowerCase();
   let kind = null, records = null;
@@ -244,7 +330,7 @@ async function loadFiles(items) {
     } catch { errors.push(file.name + ': could not be read as JSON.'); }
   }
   if (parsed.length) {
-    if (state.sample) clearData();           // never mix sample and real data
+    if (state.sample) clearData();
     const newFollowing = parsed.filter(p => p.kind === 'following');
     if (newFollowing.length) state.following = newFollowing.flatMap(p => p.entries);
     for (const p of parsed) if (p.kind === 'followers') state.followerFiles.set(p.key, p.entries);
@@ -256,7 +342,6 @@ async function loadFiles(items) {
   render();
 }
 
-/* ---------- Comparison ---------- */
 function toMap(entries) {
   const map = new Map();
   for (const e of entries) {
@@ -299,7 +384,6 @@ function visibleRows(data) {
   return rows.sort(sorters[state.sort] || byName);
 }
 
-/* ---------- Rendering (textContent only, so file contents never run as HTML) ---------- */
 function el(tag, text, cls) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -307,6 +391,7 @@ function el(tag, text, cls) {
   return node;
 }
 
+const initials = u => u.replace(/^__deleted__/, '').slice(0, 2).toUpperCase() || 'IG';
 const formatDate = t => t ? new Date(t * 1000).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
 
 function render() {
@@ -318,6 +403,8 @@ function render() {
   );
   $('resetBtn').hidden = !hasFollowers && !hasFollowing;
   const ready = hasFollowers && hasFollowing;
+  $('drop').classList.toggle('compact', ready);
+  $('helper').open = !ready;
   $('results').hidden = !ready;
   $('sampleNote').hidden = !state.sample;
   if (!ready) return;
@@ -369,7 +456,9 @@ function renderList(d = compare()) {
   const slice = rows.slice((state.page - 1) * state.size, state.page * state.size);
 
   $('list').replaceChildren(...slice.map(({ u, t }) => {
-    const li = el('li'), who = el('div', undefined, 'who');
+    const li = el('li');
+    li.append(el('span', initials(u), 'avatar'));
+    const who = el('div', undefined, 'who');
     let name;
     if (isHandle(u)) {
       name = el('a', u);
@@ -377,7 +466,7 @@ function renderList(d = compare()) {
       name.target = '_blank';
       name.rel = 'noopener noreferrer';
     } else name = el('strong', u);
-    who.append(name, el('small', formatDate(t)));
+    who.append(name, el('small', formatDate(t) || 'Timestamp unavailable'));
     const copy = el('button', 'Copy');
     copy.type = 'button';
     copy.dataset.copy = u;
@@ -398,7 +487,6 @@ function renderList(d = compare()) {
   $('csvBtn').disabled = $('txtBtn').disabled = !rows.length;
 }
 
-/* ---------- Actions ---------- */
 let toastTimer;
 function toast(message) {
   $('toast').textContent = message;
@@ -408,7 +496,7 @@ function toast(message) {
 }
 
 async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); toast('Copied ' + text); return; } catch { /* fall back */ }
+  try { await navigator.clipboard.writeText(text); toast('Copied ' + text); return; } catch {}
   const area = el('textarea');
   area.value = text;
   document.body.append(area);
@@ -419,7 +507,7 @@ async function copyText(text) {
 }
 
 function exportList(type) {
-  const rows = visibleRows(compare());   // current tab and search, all pages
+  const rows = visibleRows(compare());
   const cell = v => '"' + String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
   const body = type === 'csv'
     ? ['username,profile_url,date'].concat(rows.map(r => [
@@ -458,21 +546,19 @@ function loadSample() {
   render();
 }
 
-/* Walk a dropped folder. */
 async function walk(entry, out, inFolder) {
   if (entry.isFile) {
     out.push({ file: await new Promise((res, rej) => entry.file(res, rej)), fromFolder: inFolder });
     return;
   }
   const reader = entry.createReader();
-  for (;;) {   // readEntries returns results in batches
+  for (;;) {
     const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
     if (!batch.length) break;
     for (const child of batch) await walk(child, out, true);
   }
 }
 
-/* ---------- Events ---------- */
 let dragDepth = 0;
 const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
 addEventListener('dragenter', e => { if (hasFiles(e)) { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); } });
@@ -483,7 +569,6 @@ addEventListener('drop', async e => {
   e.preventDefault();
   dragDepth = 0;
   document.body.classList.remove('dragging');
-  // Both lists must be read before the first await.
   const plain = [...e.dataTransfer.files];
   const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
   let items = [];
