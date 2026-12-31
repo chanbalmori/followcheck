@@ -10,237 +10,147 @@
 <link rel="icon" href="data:,">
 <style>
 :root{
-  --ig-bg:#ffffff;
-  --ig-surface:#fafafa;
-  --ig-text:#262626;
-  --ig-muted:#737373;
-  --ig-line:#dbdbdb;
-  --ig-line-soft:#efefef;
-  --ig-blue:#0095f6;
-  --ig-blue-hover:#1877f2;
-  --ig-grad:linear-gradient(45deg,#f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);
-  --ig-mutual:#0095f6;
-  --ig-nfb:#ed4956;
-  --ig-fan:#5851db;
+  --ig-bg:linear-gradient(135deg,#f58529 0%,#dd2a7b 38%,#8134af 74%,#515bd4 100%);
+  --glass:rgba(18,12,28,.64);
+  --glass-soft:rgba(255,255,255,.14);
+  --line:rgba(255,255,255,.26);
+  --text:#ffffff;
+  --muted:rgba(255,255,255,.82);
+  --ok:#6ee7b7;
+  --bad:#fda4af;
+  --fan:#7dd3fc;
+  --shadow:0 16px 40px rgba(15,8,28,.28),inset 0 1px 0 rgba(255,255,255,.22)
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+html{min-height:100%}
 body{
-  margin:0;
-  background:var(--ig-bg);
-  color:var(--ig-text);
-  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  -webkit-font-smoothing:antialiased;
+  margin:0;min-height:100dvh;
+  background:var(--ig-bg) fixed no-repeat center/cover;
+  color:var(--text);
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased
 }
 code{
-  background:var(--ig-surface);
-  border:1px solid var(--ig-line-soft);
-  border-radius:4px;
-  padding:1px 5px;
-  font-size:12.5px;
-  overflow-wrap:anywhere;
+  background:rgba(0,0,0,.28);border:1px solid var(--line);
+  border-radius:6px;padding:1px 6px;font-size:12.5px;overflow-wrap:anywhere
 }
-:focus-visible{outline:2px solid var(--ig-blue);outline-offset:2px}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
-/* IG-style top navigation bar */
 .topbar{
   position:sticky;top:0;z-index:20;
-  background:rgba(255,255,255,.94);
-  backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--ig-line);
+  background:rgba(18,12,28,.45);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line)
 }
 .topbar-inner{
-  max-width:935px;margin:0 auto;height:60px;padding:0 20px;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  max-width:935px;margin:0 auto;height:60px;padding:0 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px
 }
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
-.brand-mark{
-  width:28px;height:28px;border-radius:8px;padding:2px;
-  background:var(--ig-grad);display:grid;place-items:center;
-}
-.brand-mark i{
-  display:block;width:100%;height:100%;border-radius:6px;
-  background:#fff;position:relative;
-}
-.brand-mark i::after{
-  content:"";position:absolute;inset:5px;border-radius:50%;
-  border:2px solid #262626;
-}
-.brand-name{
-  font-weight:700;font-size:18px;letter-spacing:-.02em;
-}
-.local-tag{
-  font-size:11px;font-weight:600;color:var(--ig-muted);
-  background:var(--ig-surface);border:1px solid var(--ig-line);
-  border-radius:999px;padding:3px 9px;
-}
-.nav-actions{display:flex;align-items:center;gap:8px}
+.brand-ring{width:32px;height:32px;border-radius:10px;padding:2px;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.brand-ring i{display:block;width:100%;height:100%;border-radius:8px;background:var(--ig-bg);position:relative}
+.brand-ring i::after{content:"";position:absolute;inset:6px;border-radius:50%;border:2px solid #fff}
+.brand-name{font-weight:700;font-size:17px;letter-spacing:-.02em}
+.local-tag{font-size:11px;font-weight:600;color:#fff;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
 
 button,select,input[type=search]{
-  font:inherit;color:var(--ig-text);background:var(--ig-bg);
-  border:1px solid var(--ig-line);border-radius:8px;padding:7px 14px;
+  font:inherit;color:#fff;background:rgba(18,12,28,.46);
+  border:1px solid var(--line);border-radius:10px;padding:7px 13px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)
 }
-button{cursor:pointer;font-weight:600;font-size:13.5px}
-button:hover:not(:disabled){background:var(--ig-surface)}
-button:disabled{opacity:.4;cursor:default}
-button.primary{
-  background:var(--ig-blue);border-color:var(--ig-blue);color:#fff;
-}
-button.primary:hover:not(:disabled){background:var(--ig-blue-hover);border-color:var(--ig-blue-hover)}
-button.subtle{
-  background:var(--ig-surface);border-color:var(--ig-line);color:var(--ig-text);
-}
-button.whitelisted{
-  background:var(--ig-surface);border-color:var(--ig-line);color:var(--ig-muted);
-}
+button{cursor:pointer;font-weight:600;font-size:13px}
+button:hover:not(:disabled){background:rgba(18,12,28,.72);border-color:#fff}
+button:disabled{opacity:.42;cursor:default}
+button.primary{background:#fff;border-color:#fff;color:#261233}
+button.primary:hover:not(:disabled){background:rgba(255,255,255,.9)}
+button.whitelisted{color:var(--muted);background:rgba(0,0,0,.22)}
+select option{background:#1b112b;color:#fff}
 
-.wrap{max-width:935px;margin:0 auto;padding:24px 20px 56px}
-
-/* Upload card styled like an IG feed card */
-.ig-box{
-  background:var(--ig-bg);
-  border:1px solid var(--ig-line);
-  border-radius:12px;
-  padding:22px;
+.wrap{max-width:935px;margin:0 auto;padding:22px 18px 56px}
+.glass{
+  background:var(--glass);border:1px solid var(--line);border-radius:18px;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:var(--shadow)
 }
+.upload-card{padding:18px}
 #drop{
-  border:1.5px dashed var(--ig-line);
-  border-radius:10px;
-  background:var(--ig-surface);
-  text-align:center;
-  padding:28px 18px;
-  transition:border-color .15s,background .15s;
+  border:1.5px dashed var(--line);border-radius:14px;background:rgba(255,255,255,.06);
+  text-align:center;padding:26px 18px;transition:border-color .15s,background .15s
 }
-body.dragging #drop{border-color:var(--ig-blue);background:#eff8ff}
+body.dragging #drop{border-color:#fff;background:rgba(255,255,255,.16)}
 #drop.compact{padding:16px 18px}
 #drop h2{margin:0 0 6px;font-size:16px;font-weight:600}
-#drop p{margin:0 auto;max-width:560px;color:var(--ig-muted);font-size:13.5px}
+#drop p{margin:0 auto;max-width:560px;color:var(--muted);font-size:13px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #drop .row{justify-content:center;margin-top:14px}
 .status{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
-.chip{
-  display:inline-flex;align-items:center;gap:6px;
-  border:1px solid var(--ig-line);background:var(--ig-bg);
-  color:var(--ig-muted);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:500;
-}
-.chip.ok{border-color:#b7e4c7;background:#f2fbf5;color:#1b6b3a}
-#messages p{color:var(--ig-nfb);margin:10px 0 0;font-size:13px;overflow-wrap:anywhere}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--muted);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:500}
+.chip.ok{border-color:rgba(110,231,183,.6);background:rgba(16,185,129,.22);color:var(--ok)}
+#messages p{color:var(--bad);margin:10px 0 0;font-size:13px;overflow-wrap:anywhere}
 
-details.helper{margin-top:14px;border:1px solid var(--ig-line);border-radius:12px;background:var(--ig-bg);padding:14px 18px}
-summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ig-text)}
-ol.steps{padding-left:20px;margin:10px 0 6px;color:var(--ig-text);font-size:13.5px}
+details.helper{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:600;font-size:13.5px}
+ol.steps{padding-left:20px;margin:10px 0 6px;font-size:13px}
 ol.steps li{margin:5px 0}
-.muted{color:var(--ig-muted);font-size:13px}
+.muted{color:var(--muted);font-size:12.5px}
 
-/* IG Profile-style summary header */
 .profile-strip{
-  display:flex;flex-wrap:wrap;gap:24px;align-items:center;
-  padding:20px 22px;margin-top:18px;
-  border:1px solid var(--ig-line);border-radius:12px;background:var(--ig-bg);
+  display:flex;flex-wrap:wrap;gap:22px;align-items:center;
+  padding:20px 22px;margin-top:16px
 }
-.story-ring{
-  width:78px;height:78px;border-radius:50%;padding:3px;flex:0 0 78px;
-  background:var(--ig-grad);display:grid;place-items:center;
-}
-.story-core{
-  width:100%;height:100%;border-radius:50%;background:#fff;border:3px solid #fff;
-  display:grid;place-items:center;font-weight:700;font-size:20px;color:var(--ig-text);
-}
+.story-ring{width:76px;height:76px;border-radius:50%;padding:3px;flex:0 0 76px;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.story-core{width:100%;height:100%;border-radius:50%;background:var(--ig-bg);border:3px solid rgba(18,12,28,.55);display:grid;place-items:center;font-weight:700;font-size:18px}
 .profile-meta{flex:1;min-width:240px}
-.profile-title-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
-.profile-title-row h2{margin:0;font-size:20px;font-weight:400}
-.stats-inline{display:flex;flex-wrap:wrap;gap:22px;font-size:14.5px}
-.stats-inline span b{font-weight:600;margin-right:3px}
-.stats-inline span{color:var(--ig-text)}
-.stats-inline small{color:var(--ig-muted)}
+.profile-title{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
+.profile-title h2{margin:0;font-size:19px;font-weight:500}
+.stats-inline{display:flex;flex-wrap:wrap;gap:20px;font-size:14px}
+.stats-inline span b{font-weight:700;margin-right:4px}
+.stats-inline small{color:var(--muted)}
 
-/* Ratio bar */
-.ratio-card{
-  margin-top:14px;padding:16px 20px;
-  border:1px solid var(--ig-line);border-radius:12px;background:var(--ig-bg);
-}
+.ratio-card{margin-top:14px;padding:16px 20px}
 .ratio-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
-.ratio-head strong{font-size:13.5px}
-.bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--ig-line-soft)}
+.bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:rgba(0,0,0,.3)}
 .bar i{display:block;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--ig-muted)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--muted)}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
 
-/* IG Profile tabs & followers/following modal-like list */
-.feed-card{
-  margin-top:14px;border:1px solid var(--ig-line);border-radius:12px;background:var(--ig-bg);overflow:hidden;
-}
+.feed-card{margin-top:14px;overflow:hidden}
 .tabs{
-  display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:space-between;
-  border-bottom:1px solid var(--ig-line);padding:0 8px;scrollbar-width:none;
+  position:sticky;top:60px;z-index:10;
+  display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;
+  padding:10px 14px;background:rgba(18,12,28,.78);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);scrollbar-width:none
 }
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{
-  border:0;border-bottom:2px solid transparent;border-radius:0;
-  background:transparent;color:var(--ig-muted);
-  padding:13px 14px;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;
-  white-space:nowrap;font-weight:600;
-}
-.tabs button:hover:not(:disabled){background:transparent;color:var(--ig-text)}
-.tabs button[aria-pressed=true]{color:var(--ig-text);border-bottom-color:var(--ig-text)}
+.tabs button{border-radius:999px;white-space:nowrap;font-size:12.5px;padding:6px 13px}
+.tabs button[aria-pressed=true]{background:#fff;border-color:#fff;color:#261233}
 
-.toolbar{
-  padding:12px 16px;border-bottom:1px solid var(--ig-line-soft);background:var(--ig-surface);
-  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
-}
-.toolbar input[type=search]{
-  flex:1;min-width:190px;background:var(--ig-bg);padding:7px 12px;font-size:13.5px;
-}
-.check-label{
-  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ig-muted);
-  padding:6px 10px;border:1px solid var(--ig-line);border-radius:8px;background:var(--ig-bg);
-}
-.export-strip{
-  padding:10px 16px;border-bottom:1px solid var(--ig-line-soft);
-  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
-}
-.hint{margin:0;padding:10px 16px 0;font-size:12.5px;color:var(--ig-muted)}
+.toolbar{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar input[type=search]{flex:1;min-width:190px;border-radius:999px;padding-left:14px}
+.toolbar input[type=search]::placeholder{color:rgba(255,255,255,.72)}
+.check-label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.24)}
+.export-strip{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.hint{margin:0;padding:10px 16px 0;font-size:12.5px;color:var(--muted)}
 
 #list{list-style:none;margin:0;padding:8px 0}
-#list li{
-  display:flex;align-items:center;gap:12px;padding:9px 16px;
-}
-#list li:hover{background:var(--ig-surface)}
-.ig-avatar{
-  width:44px;height:44px;border-radius:50%;padding:2px;flex:0 0 44px;
-  background:var(--ig-line-soft);display:grid;place-items:center;
-}
-.ig-avatar.mutual{background:var(--ig-grad)}
-.ig-avatar span{
-  width:100%;height:100%;border-radius:50%;background:#fff;border:2px solid #fff;
-  display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ig-text);
-}
+#list li{display:flex;align-items:center;gap:12px;padding:9px 16px;border-radius:12px}
+#list li:hover{background:rgba(255,255,255,.08)}
+.ig-avatar{width:44px;height:44px;border-radius:50%;padding:2px;flex:0 0 44px;background:rgba(255,255,255,.35);display:grid;place-items:center}
+.ig-avatar.mutual{background:#fff}
+.ig-avatar span{width:100%;height:100%;border-radius:50%;background:rgba(18,12,28,.75);border:2px solid rgba(18,12,28,.75);display:grid;place-items:center;font-size:12px;font-weight:700}
 .who{flex:1;min-width:150px;overflow-wrap:anywhere}
-.who a,.who strong{display:block;color:var(--ig-text);font-weight:600;font-size:14px;text-decoration:none}
+.who a,.who strong{display:block;color:#fff;font-weight:600;font-size:14px;text-decoration:none}
 .who a:hover{text-decoration:underline}
-.who small{display:block;color:var(--ig-muted);font-size:12px}
-#list button{padding:6px 14px;font-size:13px;border-radius:8px}
+.who small{display:block;color:var(--muted);font-size:12px}
+#list button{padding:6px 13px;font-size:12.5px;border-radius:999px}
 
-.pager{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 16px;border-top:1px solid var(--ig-line-soft);font-size:13px;
-}
-
-footer{
-  margin-top:26px;text-align:center;color:var(--ig-muted);font-size:12px;
-}
-
-dialog{
-  border:1px solid var(--ig-line);border-radius:12px;padding:20px;
-  max-width:520px;width:calc(100% - 32px);color:var(--ig-text);background:#fff;
-  box-shadow:0 16px 40px rgba(0,0,0,.18);
-}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-top:1px solid var(--line);font-size:13px}
+footer{margin-top:26px;text-align:center;color:var(--muted);font-size:12px}
+dialog{border:1px solid var(--line);border-radius:18px;padding:20px;max-width:520px;width:calc(100% - 32px);color:#fff;background:rgba(24,14,38,.92);backdrop-filter:blur(18px);box-shadow:var(--shadow)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
-#toast{
-  position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
-  background:#262626;color:#fff;padding:10px 16px;border-radius:8px;
-  font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .18s;z-index:40;
-}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#261233;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .18s;z-index:40}
 #toast.show{opacity:1}
 </style>
 </head>
@@ -248,13 +158,11 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="#top">
-      <span class="brand-mark" aria-hidden="true"><i></i></span>
+      <span class="brand-ring" aria-hidden="true"><i></i></span>
       <span class="brand-name">FollowCheck</span>
-      <span class="local-tag">Local export tool</span>
+      <span class="local-tag">Local only</span>
     </a>
-    <div class="nav-actions">
-      <button id="helpBtn" type="button" class="subtle">How to Export</button>
-    </div>
+    <button id="helpBtn" type="button">How to Export</button>
   </div>
 </header>
 
@@ -262,7 +170,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <noscript><p>This app needs JavaScript. It runs entirely on your device.</p></noscript>
 
   <main>
-    <section class="ig-box" aria-label="Load files">
+    <section class="glass upload-card" aria-label="Load files">
       <div id="drop">
         <h2>Compare your Instagram export</h2>
         <p>Drop <code>following.json</code> and <code>followers_1.json</code> (plus <code>followers_2.json</code>, etc.) or your unzipped export folder. Nothing leaves this browser.</p>
@@ -291,20 +199,20 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     </section>
 
     <div id="results" hidden>
-      <section class="profile-strip" aria-label="Summary">
+      <section class="glass profile-strip" aria-label="Summary">
         <div class="story-ring" aria-hidden="true">
           <div class="story-core" id="ringRatio">FC</div>
         </div>
         <div class="profile-meta">
-          <div class="profile-title-row">
-            <h2 id="profileLabel">export_summary</h2>
+          <div class="profile-title">
+            <h2>export_summary</h2>
             <span class="chip" id="sampleNote" hidden>Sample data</span>
           </div>
           <div class="stats-inline" id="kpis"></div>
         </div>
       </section>
 
-      <section class="ratio-card" aria-label="Ratio breakdown">
+      <section class="glass ratio-card" aria-label="Ratio breakdown">
         <div class="ratio-head">
           <strong>Relationship breakdown</strong>
           <span class="muted" id="ratioText"></span>
@@ -313,10 +221,10 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
         <div class="legend" id="legend"></div>
       </section>
 
-      <section class="feed-card" aria-label="Accounts list">
+      <section class="glass feed-card" aria-label="Accounts list">
         <div class="tabs" id="tabs" role="group" aria-label="List"></div>
         <div class="toolbar">
-          <input id="search" type="search" placeholder="Search" aria-label="Search usernames">
+          <input id="search" type="search" placeholder="Search usernames" aria-label="Search usernames">
           <select id="sort" aria-label="Sort">
             <option value="az">Username A to Z</option>
             <option value="za">Username Z to A</option>
@@ -333,8 +241,8 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
         <div class="export-strip">
           <span class="muted" id="count" aria-live="polite"></span>
           <div class="row">
-            <button id="csvBtn" type="button">Download CSV</button>
-            <button id="txtBtn" type="button">Download TXT</button>
+            <button id="csvBtn" type="button">Export CSV</button>
+            <button id="txtBtn" type="button">Export TXT</button>
           </div>
         </div>
         <p class="hint" id="hint"></p>
@@ -546,9 +454,9 @@ function render() {
   }));
 
   const parts = [
-    ['Mutuals', d.mutual.length, 'var(--ig-mutual)'],
-    ["Don't follow back", d.nfbAll.length, 'var(--ig-nfb)'],
-    ['Fans', d.fans.length, 'var(--ig-fan)']
+    ['Mutuals', d.mutual.length, 'var(--ok)'],
+    ["Don't follow back", d.nfbAll.length, 'var(--bad)'],
+    ['Fans', d.fans.length, 'var(--fan)']
   ];
   const total = parts.reduce((sum, p) => sum + p[1], 0);
   const pct = n => total ? (n / total * 100).toFixed(1) : '0.0';
@@ -608,7 +516,7 @@ function renderList(d = compare()) {
     copy.setAttribute('aria-label', 'Copy username ' + u);
 
     const listed = state.whitelist.has(u);
-    const toggle = el('button', listed ? 'Following (Whitelisted)' : 'Whitelist');
+    const toggle = el('button', listed ? 'Whitelisted' : 'Whitelist');
     toggle.type = 'button';
     toggle.dataset.white = u;
     if (listed) toggle.className = 'whitelisted';
