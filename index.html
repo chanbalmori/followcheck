@@ -64,7 +64,8 @@ button:hover:not(:disabled){background:rgba(18,12,28,.72);border-color:#fff}
 button:disabled{opacity:.42;cursor:default}
 button.primary{background:#fff;border-color:#fff;color:#261233}
 button.primary:hover:not(:disabled){background:rgba(255,255,255,.9)}
-button.whitelisted{color:var(--muted);background:rgba(0,0,0,.22)}
+button.marked-kept{background:rgba(16,185,129,.28);border-color:rgba(110,231,183,.75);color:var(--ok)}
+button.marked-unfollowed{background:rgba(244,63,94,.28);border-color:rgba(253,164,175,.75);color:var(--bad)}
 select option{background:#1b112b;color:#fff}
 
 .wrap{max-width:935px;margin:0 auto;padding:22px 18px 56px}
@@ -89,8 +90,6 @@ body.dragging #drop{border-color:#fff;background:rgba(255,255,255,.16)}
 .chip.ok{border-color:rgba(110,231,183,.6);background:rgba(16,185,129,.22);color:var(--ok)}
 #messages p{color:var(--bad);margin:10px 0 0;font-size:13px;overflow-wrap:anywhere}
 
-details.helper{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
-summary{cursor:pointer;font-weight:600;font-size:13.5px}
 ol.steps{padding-left:20px;margin:10px 0 6px;font-size:13px}
 ol.steps li{margin:5px 0}
 .muted{color:var(--muted);font-size:12.5px}
@@ -135,7 +134,7 @@ ol.steps li{margin:5px 0}
 .hint{margin:0;padding:10px 16px 0;font-size:12.5px;color:var(--muted)}
 
 #list{list-style:none;margin:0;padding:8px 0}
-#list li{display:flex;align-items:center;gap:12px;padding:9px 16px;border-radius:12px}
+#list li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:9px 16px;border-radius:12px}
 #list li:hover{background:rgba(255,255,255,.08)}
 .ig-avatar{width:44px;height:44px;border-radius:50%;padding:2px;flex:0 0 44px;background:rgba(255,255,255,.35);display:grid;place-items:center}
 .ig-avatar.mutual{background:#fff}
@@ -144,7 +143,8 @@ ol.steps li{margin:5px 0}
 .who a,.who strong{display:block;color:#fff;font-weight:600;font-size:14px;text-decoration:none}
 .who a:hover{text-decoration:underline}
 .who small{display:block;color:var(--muted);font-size:12px}
-#list button{padding:6px 13px;font-size:12.5px;border-radius:999px}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#list button{padding:6px 12px;font-size:12.5px;border-radius:999px}
 
 .pager{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-top:1px solid var(--line);font-size:13px}
 footer{margin-top:26px;text-align:center;color:var(--muted);font-size:12px}
@@ -183,19 +183,6 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
         <div class="status" id="status" aria-live="polite"></div>
         <div id="messages" role="alert"></div>
       </div>
-
-      <details class="helper" id="helper" open>
-        <summary>How to export your Instagram JSON files</summary>
-        <ol class="steps">
-          <li>Go to More (3 lines) -&gt; Settings -&gt; Accounts Center -&gt; Your information and permissions -&gt; Export your information</li>
-          <li>Click Create export -&gt; select IG Profile -&gt; Export to device</li>
-          <li>Customize information: Followers and following</li>
-          <li>Date range: All time</li>
-          <li>Format: JSON</li>
-          <li>Click Start export and wait for the email/notification that your Meta information is ready to download (note the limited download window)</li>
-        </ol>
-        <p class="muted" style="margin:6px 0 0">Unzip the download. The files are usually in <code>connections/followers_and_following/</code>.</p>
-      </details>
     </section>
 
     <div id="results" hidden>
@@ -261,7 +248,15 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 
 <dialog id="modal" aria-labelledby="modalTitle">
   <h2 id="modalTitle" style="margin:0 0 8px;font-size:17px">How to Export</h2>
-  <div id="modalSteps"></div>
+  <ol class="steps">
+    <li>Go to More (3 lines) -&gt; Settings -&gt; Accounts Center -&gt; Your information and permissions -&gt; Export your information</li>
+    <li>Click Create export -&gt; select IG Profile -&gt; Export to device</li>
+    <li>Customize information: Followers and following</li>
+    <li>Date range: All time</li>
+    <li>Format: JSON</li>
+    <li>Click Start export and wait for the email/notification that your Meta information is ready to download (note the limited download window)</li>
+  </ol>
+  <p class="muted">Unzip the download. The files are usually in <code>connections/followers_and_following/</code>.</p>
   <p class="muted">Menu names can differ slightly between app versions.</p>
   <form method="dialog" style="margin-top:12px;text-align:right">
     <button class="primary">Got it</button>
@@ -284,7 +279,8 @@ const store = {
   }
 };
 
-const savedList = store.get('whitelist', []);
+const savedKept = store.get('whitelist', []);
+const savedUnfollowed = store.get('unfollowed', []);
 const state = {
   followerFiles: new Map(),
   following: null,
@@ -295,16 +291,18 @@ const state = {
   sort: store.get('sort', 'az'),
   size: store.get('size', 50),
   hideDeleted: store.get('hideDeleted', true),
-  whitelist: new Set(Array.isArray(savedList) ? savedList : [])
+  kept: new Set(Array.isArray(savedKept) ? savedKept : []),
+  unfollowed: new Set(Array.isArray(savedUnfollowed) ? savedUnfollowed : [])
 };
 
 const TABS = [
-  ['nfb', "Don't follow back", 'You follow them, they do not follow you. Whitelisted accounts are left out.'],
+  ['nfb', "Don't follow back", 'You follow them, they do not follow you. Kept and Unfollowed accounts are left out.'],
   ['fans', 'Fans', 'They follow you, you do not follow them.'],
   ['mutual', 'Mutuals', 'You follow each other.'],
   ['followers', 'Followers', 'Everyone who follows you.'],
   ['following', 'Following', 'Everyone you follow.'],
-  ['white', 'Whitelist', 'Accounts you have whitelisted. Saved in this browser only.']
+  ['kept', 'Kept', 'Accounts you chose to keep (not unfollowed). Saved in this browser only.'],
+  ['unfollowed', 'Unfollowed', 'Accounts you marked as unfollowed. Saved in this browser only.']
 ];
 
 const isDeleted = u => u.startsWith('__deleted__');
@@ -382,7 +380,7 @@ function compare() {
   const following = toMap(state.following || []);
   const rows = (map, keep) => [...map].filter(([u]) => keep(u)).map(([u, t]) => ({ u, t }));
   const all = () => true;
-  const white = [...state.whitelist]
+  const bySet = set => [...set]
     .filter(u => !(state.hideDeleted && isDeleted(u)))
     .map(u => ({ u, t: following.get(u) || followers.get(u) || 0 }));
   return {
@@ -391,8 +389,9 @@ function compare() {
     mutual: rows(following, u => followers.has(u)),
     fans: rows(followers, u => !following.has(u)),
     nfbAll: rows(following, u => !followers.has(u)),
-    nfb: rows(following, u => !followers.has(u) && !state.whitelist.has(u)),
-    white,
+    nfb: rows(following, u => !followers.has(u) && !state.kept.has(u) && !state.unfollowed.has(u)),
+    kept: bySet(state.kept),
+    unfollowed: bySet(state.unfollowed),
     followerSet: followers,
     followingSet: following
   };
@@ -431,7 +430,6 @@ function render() {
   $('resetBtn').hidden = !hasFollowers && !hasFollowing;
   const ready = hasFollowers && hasFollowing;
   $('drop').classList.toggle('compact', ready);
-  $('helper').open = !ready;
   $('results').hidden = !ready;
   $('sampleNote').hidden = !state.sample;
   if (!ready) return;
@@ -445,8 +443,9 @@ function render() {
     ['Followers', d.followers.length],
     ['Following', d.following.length],
     ['Mutuals', d.mutual.length],
-    ["Don't follow back", d.nfbAll.length],
-    ['Fans', d.fans.length]
+    ["Don't follow back", d.nfb.length],
+    ['Kept', d.kept.length],
+    ['Unfollowed', d.unfollowed.length]
   ].map(([label, value]) => {
     const span = el('span');
     span.append(el('b', value.toLocaleString()), el('small', label));
@@ -507,20 +506,38 @@ function renderList(d = compare()) {
       name.target = '_blank';
       name.rel = 'noopener noreferrer';
     } else name = el('strong', u);
+    const tags = [];
+    if (isMutual) tags.push('Mutual');
+    if (state.kept.has(u)) tags.push('Kept');
+    if (state.unfollowed.has(u)) tags.push('Unfollowed');
     const meta = formatDate(t) || 'Timestamp unavailable';
-    who.append(name, el('small', isMutual ? 'Mutual · ' + meta : meta));
+    who.append(name, el('small', (tags.length ? tags.join(' · ') + ' · ' : '') + meta));
 
+    const actions = el('div', undefined, 'actions');
     const copy = el('button', 'Copy');
     copy.type = 'button';
     copy.dataset.copy = u;
     copy.setAttribute('aria-label', 'Copy username ' + u);
 
-    const listed = state.whitelist.has(u);
-    const toggle = el('button', listed ? 'Whitelisted' : 'Whitelist');
-    toggle.type = 'button';
-    toggle.dataset.white = u;
-    if (listed) toggle.className = 'whitelisted';
-    li.append(who, copy, toggle);
+    const keepBtn = el('button', state.kept.has(u) ? 'Kept' : 'Keep');
+    keepBtn.type = 'button';
+    keepBtn.dataset.keep = u;
+    if (state.kept.has(u)) keepBtn.className = 'marked-kept';
+
+    const unfollowBtn = el('button', state.unfollowed.has(u) ? 'Unfollowed' : 'Mark unfollowed');
+    unfollowBtn.type = 'button';
+    unfollowBtn.dataset.unfollow = u;
+    if (state.unfollowed.has(u)) unfollowBtn.className = 'marked-unfollowed';
+
+    actions.append(copy, keepBtn, unfollowBtn);
+    if (state.kept.has(u) || state.unfollowed.has(u)) {
+      const clearBtn = el('button', 'Reset');
+      clearBtn.type = 'button';
+      clearBtn.dataset.clearMark = u;
+      actions.append(clearBtn);
+    }
+
+    li.append(who, actions);
     return li;
   }));
   if (!slice.length) $('list').append(el('li', state.query ? 'No usernames match your search.' : 'Nothing in this list.', 'muted'));
@@ -551,15 +568,25 @@ async function copyText(text) {
   toast(ok ? 'Copied ' + text : 'Copy failed. Select the name and copy it manually.');
 }
 
+function saveMarks() {
+  const ok1 = store.set('whitelist', [...state.kept]);
+  const ok2 = store.set('unfollowed', [...state.unfollowed]);
+  return ok1 && ok2;
+}
+
 function exportList(type) {
   const rows = visibleRows(compare());
   const cell = v => '"' + String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
   const body = type === 'csv'
-    ? ['username,profile_url,date'].concat(rows.map(r => [
-        cell(r.u),
-        cell(isHandle(r.u) ? 'https://www.instagram.com/' + r.u + '/' : ''),
-        cell(r.t ? new Date(r.t * 1000).toISOString().slice(0, 10) : '')
-      ].join(','))).join('\r\n')
+    ? ['username,profile_url,date,status'].concat(rows.map(r => {
+        const status = state.unfollowed.has(r.u) ? 'unfollowed' : state.kept.has(r.u) ? 'kept' : state.tab;
+        return [
+          cell(r.u),
+          cell(isHandle(r.u) ? 'https://www.instagram.com/' + r.u + '/' : ''),
+          cell(r.t ? new Date(r.t * 1000).toISOString().slice(0, 10) : ''),
+          cell(status)
+        ].join(',');
+      })).join('\r\n')
     : rows.map(r => r.u).join('\n');
   const link = el('a');
   link.href = URL.createObjectURL(new Blob([body + '\n'], { type: type === 'csv' ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8' }));
@@ -651,15 +678,43 @@ $('list').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.copy) return copyText(b.dataset.copy);
-  const u = b.dataset.white;
-  const removing = state.whitelist.delete(u);
-  if (!removing) state.whitelist.add(u);
-  const saved = store.set('whitelist', [...state.whitelist]);
-  renderList();
-  toast(!saved ? 'Changed for now, but this browser blocked saving it.' : removing ? 'Removed from whitelist' : 'Added to whitelist');
+
+  if (b.dataset.keep) {
+    const u = b.dataset.keep;
+    const removing = state.kept.delete(u);
+    if (!removing) {
+      state.kept.add(u);
+      state.unfollowed.delete(u);
+    }
+    const saved = saveMarks();
+    render();
+    toast(!saved ? 'Changed for now, but storage was blocked.' : removing ? 'Removed from Kept' : 'Marked as Kept');
+    return;
+  }
+
+  if (b.dataset.unfollow) {
+    const u = b.dataset.unfollow;
+    const removing = state.unfollowed.delete(u);
+    if (!removing) {
+      state.unfollowed.add(u);
+      state.kept.delete(u);
+    }
+    const saved = saveMarks();
+    render();
+    toast(!saved ? 'Changed for now, but storage was blocked.' : removing ? 'Removed from Unfollowed' : 'Marked as Unfollowed');
+    return;
+  }
+
+  if (b.dataset.clearMark) {
+    const u = b.dataset.clearMark;
+    state.kept.delete(u);
+    state.unfollowed.delete(u);
+    const saved = saveMarks();
+    render();
+    toast(!saved ? 'Changed for now, but storage was blocked.' : 'Reset status for ' + u);
+  }
 };
 
-$('modalSteps').append(document.querySelector('.steps').cloneNode(true));
 $('helpBtn').onclick = () => $('modal').showModal();
 $('modal').onclick = e => { if (e.target === $('modal')) $('modal').close(); };
 
