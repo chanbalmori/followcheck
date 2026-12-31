@@ -6,241 +6,317 @@
 <!-- The browser itself blocks every network request from this page. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>FollowCheck: compare Instagram exports locally</title>
+<title>FollowCheck</title>
 <link rel="icon" href="data:,">
 <style>
 :root{
-  --bg:#f8f5fc;
-  --bg-glow:
-    radial-gradient(circle at 12% 14%,rgba(253,89,73,.26),transparent 42%),
-    radial-gradient(circle at 86% 18%,rgba(214,36,159,.24),transparent 45%),
-    radial-gradient(circle at 52% 92%,rgba(40,90,235,.18),transparent 50%),
-    linear-gradient(155deg,#fff7f2 0%,#fcebf5 50%,#eef2ff 100%);
-  --card:rgba(255,255,255,.78);
-  --card-soft:rgba(255,255,255,.62);
-  --text:#111318;--muted:#5c6272;--line:rgba(17,19,24,.12);
-  --accent:#d62976;--accent-soft:rgba(214,41,118,.11);--on:#ffffff;
-  --ig-grad:linear-gradient(135deg,#f58529 0%,#dd2a7b 52%,#8134af 100%);
-  --mutual:#0f9d68;--mutual-soft:rgba(15,157,104,.14);
-  --nfb:#e11d48;--nfb-soft:rgba(225,29,72,.13);
-  --fan:#0284c7;--fan-soft:rgba(2,132,199,.13);
-  --shadow:0 8px 30px rgba(17,19,24,.08),inset 0 1px 0 rgba(255,255,255,.65);
-  color-scheme:light
-}
-:root[data-theme=dark]{
-  --bg:#12081c;
-  --bg-glow:
-    radial-gradient(circle at 12% 14%,rgba(253,89,73,.42),transparent 42%),
-    radial-gradient(circle at 86% 18%,rgba(214,36,159,.40),transparent 45%),
-    radial-gradient(circle at 52% 92%,rgba(40,90,235,.32),transparent 50%),
-    linear-gradient(155deg,#190924 0%,#260c29 48%,#0d132b 100%);
-  --card:rgba(20,16,31,.76);
-  --card-soft:rgba(36,28,54,.72);
-  --text:#f8f7fc;--muted:#c4bdd6;--line:rgba(255,255,255,.15);
-  --accent:#ff5c93;--accent-soft:rgba(255,92,147,.18);--on:#140910;
-  --ig-grad:linear-gradient(135deg,#fd5949 0%,#d6249f 55%,#285AEB 100%);
-  --mutual:#34d399;--mutual-soft:rgba(52,211,153,.16);
-  --nfb:#fb7185;--nfb-soft:rgba(251,113,133,.16);
-  --fan:#38bdf8;--fan-soft:rgba(56,189,248,.16);
-  --shadow:0 12px 34px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.10);
-  color-scheme:dark
+  --ig-bg:#ffffff;
+  --ig-surface:#fafafa;
+  --ig-text:#262626;
+  --ig-muted:#737373;
+  --ig-line:#dbdbdb;
+  --ig-line-soft:#efefef;
+  --ig-blue:#0095f6;
+  --ig-blue-hover:#1877f2;
+  --ig-grad:linear-gradient(45deg,#f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);
+  --ig-mutual:#0095f6;
+  --ig-nfb:#ed4956;
+  --ig-fan:#5851db;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{
-  margin:0;min-height:100dvh;
-  background:var(--bg-glow),var(--bg);
-  background-attachment:fixed;
-  color:var(--text);
-  font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  -webkit-font-smoothing:antialiased
+  margin:0;
+  background:var(--ig-bg);
+  color:var(--ig-text);
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:980px;margin:0 auto;padding:22px 16px 48px}
-header{
-  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
-  padding:14px 18px;border-radius:18px;
-  background:var(--card);border:1px solid var(--line);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  box-shadow:var(--shadow)
+code{
+  background:var(--ig-surface);
+  border:1px solid var(--ig-line-soft);
+  border-radius:4px;
+  padding:1px 5px;
+  font-size:12.5px;
+  overflow-wrap:anywhere;
 }
-.brand{display:flex;align-items:center;gap:12px}
-.logo-ring{
-  width:42px;height:42px;border-radius:14px;padding:2px;
-  background:var(--ig-grad);display:grid;place-items:center;box-shadow:var(--shadow)
+:focus-visible{outline:2px solid var(--ig-blue);outline-offset:2px}
+
+/* IG-style top navigation bar */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--ig-line);
 }
-.logo-inner{
-  width:100%;height:100%;border-radius:12px;background:var(--card);
-  display:grid;place-items:center;font-weight:800;font-size:.95rem;letter-spacing:-.03em
+.topbar-inner{
+  max-width:935px;margin:0 auto;height:60px;padding:0 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
-h1{font-size:1.32rem;letter-spacing:-.02em;margin:0;line-height:1.15}
-h2{font-size:1.02rem;letter-spacing:-.01em;margin:0 0 6px}
-code{overflow-wrap:anywhere;background:var(--card-soft);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.86em}
-p{margin:6px 0}.muted{color:var(--muted)}
-.privacy-pill{
-  display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--mutual);
-  background:var(--mutual-soft);border:1px solid color-mix(in srgb,var(--mutual) 34%,transparent);
-  border-radius:99px;padding:2px 10px;margin-top:5px;font-weight:600
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand-mark{
+  width:28px;height:28px;border-radius:8px;padding:2px;
+  background:var(--ig-grad);display:grid;place-items:center;
 }
+.brand-mark i{
+  display:block;width:100%;height:100%;border-radius:6px;
+  background:#fff;position:relative;
+}
+.brand-mark i::after{
+  content:"";position:absolute;inset:5px;border-radius:50%;
+  border:2px solid #262626;
+}
+.brand-name{
+  font-weight:700;font-size:18px;letter-spacing:-.02em;
+}
+.local-tag{
+  font-size:11px;font-weight:600;color:var(--ig-muted);
+  background:var(--ig-surface);border:1px solid var(--ig-line);
+  border-radius:999px;padding:3px 9px;
+}
+.nav-actions{display:flex;align-items:center;gap:8px}
+
 button,select,input[type=search]{
-  font:inherit;color:inherit;background:var(--card-soft);
-  border:1px solid var(--line);border-radius:10px;padding:8px 13px;
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  transition:border-color .15s,background .15s,transform .08s
+  font:inherit;color:var(--ig-text);background:var(--ig-bg);
+  border:1px solid var(--ig-line);border-radius:8px;padding:7px 14px;
 }
-button{cursor:pointer;font-weight:500}
-button:hover:not(:disabled){border-color:var(--accent);background:var(--card)}
-button:active:not(:disabled){transform:translateY(1px)}
-button:disabled{opacity:.45;cursor:default}
+button{cursor:pointer;font-weight:600;font-size:13.5px}
+button:hover:not(:disabled){background:var(--ig-surface)}
+button:disabled{opacity:.4;cursor:default}
 button.primary{
-  background:var(--ig-grad);border:0;color:#fff;font-weight:600;
-  box-shadow:0 6px 18px rgba(214,41,118,.32)
+  background:var(--ig-blue);border-color:var(--ig-blue);color:#fff;
 }
-button.primary:hover:not(:disabled){filter:brightness(1.06)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.card{
-  background:var(--card);border:1px solid var(--line);border-radius:18px;
-  padding:18px;margin-top:14px;box-shadow:var(--shadow);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)
+button.primary:hover:not(:disabled){background:var(--ig-blue-hover);border-color:var(--ig-blue-hover)}
+button.subtle{
+  background:var(--ig-surface);border-color:var(--ig-line);color:var(--ig-text);
+}
+button.whitelisted{
+  background:var(--ig-surface);border-color:var(--ig-line);color:var(--ig-muted);
+}
+
+.wrap{max-width:935px;margin:0 auto;padding:24px 20px 56px}
+
+/* Upload card styled like an IG feed card */
+.ig-box{
+  background:var(--ig-bg);
+  border:1px solid var(--ig-line);
+  border-radius:12px;
+  padding:22px;
 }
 #drop{
-  border:1.5px dashed var(--line);text-align:center;padding:28px 18px;
-  transition:border-color .18s,background .18s,padding .2s
+  border:1.5px dashed var(--ig-line);
+  border-radius:10px;
+  background:var(--ig-surface);
+  text-align:center;
+  padding:28px 18px;
+  transition:border-color .15s,background .15s;
 }
-body.dragging #drop{border-color:var(--accent);background:var(--accent-soft)}
+body.dragging #drop{border-color:var(--ig-blue);background:#eff8ff}
 #drop.compact{padding:16px 18px}
-#drop .row{justify-content:center;margin-top:12px}
+#drop h2{margin:0 0 6px;font-size:16px;font-weight:600}
+#drop p{margin:0 auto;max-width:560px;color:var(--ig-muted);font-size:13.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#drop .row{justify-content:center;margin-top:14px}
 .status{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
 .chip{
-  border:1px solid var(--line);background:var(--card-soft);
-  border-radius:99px;padding:4px 12px;font-size:.83rem;font-weight:500
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--ig-line);background:var(--ig-bg);
+  color:var(--ig-muted);border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:500;
 }
-.chip.ok{border-color:color-mix(in srgb,var(--mutual) 45%,transparent);background:var(--mutual-soft);color:var(--mutual)}
-#messages p{color:var(--nfb);overflow-wrap:anywhere;font-size:.9rem}
-ol{padding-left:22px;margin:10px 0}li{margin:5px 0}
-summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;justify-content:space-between}
-summary::after{content:"+";font-size:1.2rem;color:var(--muted)}
-details[open] summary::after{content:"-"}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:10px;margin-top:14px}
-.kpi{
-  background:var(--card);border:1px solid var(--line);border-radius:16px;
-  padding:14px 16px;box-shadow:var(--shadow);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)
+.chip.ok{border-color:#b7e4c7;background:#f2fbf5;color:#1b6b3a}
+#messages p{color:var(--ig-nfb);margin:10px 0 0;font-size:13px;overflow-wrap:anywhere}
+
+details.helper{margin-top:14px;border:1px solid var(--ig-line);border-radius:12px;background:var(--ig-bg);padding:14px 18px}
+summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ig-text)}
+ol.steps{padding-left:20px;margin:10px 0 6px;color:var(--ig-text);font-size:13.5px}
+ol.steps li{margin:5px 0}
+.muted{color:var(--ig-muted);font-size:13px}
+
+/* IG Profile-style summary header */
+.profile-strip{
+  display:flex;flex-wrap:wrap;gap:24px;align-items:center;
+  padding:20px 22px;margin-top:18px;
+  border:1px solid var(--ig-line);border-radius:12px;background:var(--ig-bg);
 }
-.kpi b{display:block;font-size:1.68rem;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.kpi span{font-size:.8rem;color:var(--muted);margin-top:4px;display:block}
-.bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--card-soft);border:1px solid var(--line)}
-.bar i{display:block;height:100%;transition:width .35s ease}
-.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:.86rem;color:var(--muted)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:6px;vertical-align:-1px}
-.explorer-head{
-  position:sticky;top:0;z-index:5;background:var(--card);
-  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  margin:-18px -18px 14px;padding:14px 18px;
-  border-bottom:1px solid var(--line);border-radius:18px 18px 0 0
+.story-ring{
+  width:78px;height:78px;border-radius:50%;padding:3px;flex:0 0 78px;
+  background:var(--ig-grad);display:grid;place-items:center;
 }
-.tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding-bottom:2px;scrollbar-width:thin}
-.tabs button{white-space:nowrap;border-radius:99px;padding:6px 14px;font-size:.88rem}
-.tabs button[aria-pressed=true]{background:var(--ig-grad);border:0;color:#fff;font-weight:600}
-.controls{margin:12px 0 0}.controls input[type=search]{flex:1;min-width:190px;border-radius:99px;padding-left:16px}
-.check-pill{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;color:var(--muted);padding:6px 11px;border-radius:99px;background:var(--card-soft);border:1px solid var(--line)}
-#list{list-style:none;padding:0;margin:0}
+.story-core{
+  width:100%;height:100%;border-radius:50%;background:#fff;border:3px solid #fff;
+  display:grid;place-items:center;font-weight:700;font-size:20px;color:var(--ig-text);
+}
+.profile-meta{flex:1;min-width:240px}
+.profile-title-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
+.profile-title-row h2{margin:0;font-size:20px;font-weight:400}
+.stats-inline{display:flex;flex-wrap:wrap;gap:22px;font-size:14.5px}
+.stats-inline span b{font-weight:600;margin-right:3px}
+.stats-inline span{color:var(--ig-text)}
+.stats-inline small{color:var(--ig-muted)}
+
+/* Ratio bar */
+.ratio-card{
+  margin-top:14px;padding:16px 20px;
+  border:1px solid var(--ig-line);border-radius:12px;background:var(--ig-bg);
+}
+.ratio-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.ratio-head strong{font-size:13.5px}
+.bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--ig-line-soft)}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12.5px;color:var(--ig-muted)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+/* IG Profile tabs & followers/following modal-like list */
+.feed-card{
+  margin-top:14px;border:1px solid var(--ig-line);border-radius:12px;background:var(--ig-bg);overflow:hidden;
+}
+.tabs{
+  display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:space-between;
+  border-bottom:1px solid var(--ig-line);padding:0 8px;scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  border:0;border-bottom:2px solid transparent;border-radius:0;
+  background:transparent;color:var(--ig-muted);
+  padding:13px 14px;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;
+  white-space:nowrap;font-weight:600;
+}
+.tabs button:hover:not(:disabled){background:transparent;color:var(--ig-text)}
+.tabs button[aria-pressed=true]{color:var(--ig-text);border-bottom-color:var(--ig-text)}
+
+.toolbar{
+  padding:12px 16px;border-bottom:1px solid var(--ig-line-soft);background:var(--ig-surface);
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+}
+.toolbar input[type=search]{
+  flex:1;min-width:190px;background:var(--ig-bg);padding:7px 12px;font-size:13.5px;
+}
+.check-label{
+  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ig-muted);
+  padding:6px 10px;border:1px solid var(--ig-line);border-radius:8px;background:var(--ig-bg);
+}
+.export-strip{
+  padding:10px 16px;border-bottom:1px solid var(--ig-line-soft);
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+}
+.hint{margin:0;padding:10px 16px 0;font-size:12.5px;color:var(--ig-muted)}
+
+#list{list-style:none;margin:0;padding:8px 0}
 #list li{
-  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
-  border-top:1px solid var(--line);padding:10px 6px;margin:0;border-radius:10px
+  display:flex;align-items:center;gap:12px;padding:9px 16px;
 }
-#list li:hover{background:var(--card-soft)}
-.ring{
-  width:40px;height:40px;border-radius:99px;padding:2px;flex:0 0 40px;
-  background:var(--line);display:grid;place-items:center
+#list li:hover{background:var(--ig-surface)}
+.ig-avatar{
+  width:44px;height:44px;border-radius:50%;padding:2px;flex:0 0 44px;
+  background:var(--ig-line-soft);display:grid;place-items:center;
 }
-.ring.mutual{background:var(--ig-grad)}
-.avatar{
-  width:100%;height:100%;border-radius:99px;background:var(--card);
-  display:grid;place-items:center;font-size:.76rem;font-weight:700;color:var(--text)
+.ig-avatar.mutual{background:var(--ig-grad)}
+.ig-avatar span{
+  width:100%;height:100%;border-radius:50%;background:#fff;border:2px solid #fff;
+  display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ig-text);
 }
-.who{flex:1;min-width:170px;overflow-wrap:anywhere}
-.who a,.who strong{color:inherit;font-weight:600;text-decoration:none}
-.who a:hover{text-decoration:underline;color:var(--accent)}
-.who small{display:block;color:var(--muted);font-size:.79rem}
-#list button{padding:5px 12px;font-size:.83rem;border-radius:99px}
-.pager{justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.who{flex:1;min-width:150px;overflow-wrap:anywhere}
+.who a,.who strong{display:block;color:var(--ig-text);font-weight:600;font-size:14px;text-decoration:none}
+.who a:hover{text-decoration:underline}
+.who small{display:block;color:var(--ig-muted);font-size:12px}
+#list button{padding:6px 14px;font-size:13px;border-radius:8px}
+
+.pager{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-top:1px solid var(--ig-line-soft);font-size:13px;
+}
+
+footer{
+  margin-top:26px;text-align:center;color:var(--ig-muted);font-size:12px;
+}
+
 dialog{
-  background:var(--card);color:var(--text);border:1px solid var(--line);
-  border-radius:18px;max-width:560px;width:calc(100% - 32px);padding:22px;
-  box-shadow:var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)
+  border:1px solid var(--ig-line);border-radius:12px;padding:20px;
+  max-width:520px;width:calc(100% - 32px);color:var(--ig-text);background:#fff;
+  box-shadow:0 16px 40px rgba(0,0,0,.18);
 }
-dialog::backdrop{background:rgba(6,8,14,.65)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
 #toast{
-  position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
-  background:var(--text);color:var(--bg);padding:9px 16px;border-radius:99px;
-  opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;font-weight:600;z-index:20
+  position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
+  background:#262626;color:#fff;padding:10px 16px;border-radius:8px;
+  font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .18s;z-index:40;
 }
 #toast.show{opacity:1}
-footer{margin-top:20px;font-size:.85rem}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div class="brand">
-    <div class="logo-ring" aria-hidden="true"><div class="logo-inner">FC</div></div>
-    <div>
-      <h1>FollowCheck</h1>
-      <div class="muted">Compare Instagram JSON exports locally in your browser.</div>
-      <div class="privacy-pill">100% local • No uploads • No login</div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true"><i></i></span>
+      <span class="brand-name">FollowCheck</span>
+      <span class="local-tag">Local export tool</span>
+    </a>
+    <div class="nav-actions">
+      <button id="helpBtn" type="button" class="subtle">How to Export</button>
     </div>
-  </div>
-  <div class="row">
-    <button id="helpBtn" type="button">How to Export</button>
-    <button id="themeBtn" type="button"></button>
   </div>
 </header>
 
-<noscript><p>This app needs JavaScript. It runs entirely on your device.</p></noscript>
+<div class="wrap" id="top">
+  <noscript><p>This app needs JavaScript. It runs entirely on your device.</p></noscript>
 
-<main>
-  <section class="card" id="drop" aria-label="Load files">
-    <h2>Drop your Instagram JSON files here</h2>
-    <p class="muted">Add <code>following.json</code> and <code>followers_1.json</code> (plus <code>followers_2.json</code> and so on, if you have them). You can also drop the unzipped export folder.</p>
-    <div class="row">
-      <button id="pickBtn" class="primary" type="button">Choose files</button>
-      <button id="sampleBtn" type="button">Load Sample Data</button>
-      <button id="resetBtn" type="button" hidden>Clear data</button>
-    </div>
-    <input id="file" type="file" accept=".json,application/json" multiple hidden>
-    <div class="status" id="status" aria-live="polite"></div>
-    <div id="messages" role="alert"></div>
-  </section>
+  <main>
+    <section class="ig-box" aria-label="Load files">
+      <div id="drop">
+        <h2>Compare your Instagram export</h2>
+        <p>Drop <code>following.json</code> and <code>followers_1.json</code> (plus <code>followers_2.json</code>, etc.) or your unzipped export folder. Nothing leaves this browser.</p>
+        <div class="row">
+          <button id="pickBtn" class="primary" type="button">Select JSON files</button>
+          <button id="sampleBtn" type="button">Load Sample Data</button>
+          <button id="resetBtn" type="button" hidden>Clear data</button>
+        </div>
+        <input id="file" type="file" accept=".json,application/json" multiple hidden>
+        <div class="status" id="status" aria-live="polite"></div>
+        <div id="messages" role="alert"></div>
+      </div>
 
-  <details class="card" id="helper" open>
-    <summary>Upload helper: how to get your files</summary>
-    <ol class="steps">
-      <li>Go to More (3 lines) -&gt; Settings -&gt; Accounts Center -&gt; Your information and permissions -&gt; Export your information</li>
-      <li>Click Create export -&gt; select IG Profile -&gt; Export to device</li>
-      <li>Customize information: Followers and following</li>
-      <li>Date range: All time</li>
-      <li>Format: JSON</li>
-      <li>Click Start export and wait for the email/notification that your Meta information is ready to download (note the limited download window)</li>
-    </ol>
-    <p class="muted">Unzip the download. The files are usually in <code>connections/followers_and_following/</code>.</p>
-  </details>
-
-  <div id="results" hidden>
-    <p id="sampleNote" class="chip" hidden>Showing sample data with made-up accounts</p>
-    <div class="kpis" id="kpis"></div>
-
-    <section class="card">
-      <h2>Ratio breakdown</h2>
-      <div class="bar" id="bar" role="img"></div>
-      <div class="legend" id="legend"></div>
+      <details class="helper" id="helper" open>
+        <summary>How to export your Instagram JSON files</summary>
+        <ol class="steps">
+          <li>Go to More (3 lines) -&gt; Settings -&gt; Accounts Center -&gt; Your information and permissions -&gt; Export your information</li>
+          <li>Click Create export -&gt; select IG Profile -&gt; Export to device</li>
+          <li>Customize information: Followers and following</li>
+          <li>Date range: All time</li>
+          <li>Format: JSON</li>
+          <li>Click Start export and wait for the email/notification that your Meta information is ready to download (note the limited download window)</li>
+        </ol>
+        <p class="muted" style="margin:6px 0 0">Unzip the download. The files are usually in <code>connections/followers_and_following/</code>.</p>
+      </details>
     </section>
 
-    <section class="card">
-      <div class="explorer-head">
+    <div id="results" hidden>
+      <section class="profile-strip" aria-label="Summary">
+        <div class="story-ring" aria-hidden="true">
+          <div class="story-core" id="ringRatio">FC</div>
+        </div>
+        <div class="profile-meta">
+          <div class="profile-title-row">
+            <h2 id="profileLabel">export_summary</h2>
+            <span class="chip" id="sampleNote" hidden>Sample data</span>
+          </div>
+          <div class="stats-inline" id="kpis"></div>
+        </div>
+      </section>
+
+      <section class="ratio-card" aria-label="Ratio breakdown">
+        <div class="ratio-head">
+          <strong>Relationship breakdown</strong>
+          <span class="muted" id="ratioText"></span>
+        </div>
+        <div class="bar" id="bar" role="img"></div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <section class="feed-card" aria-label="Accounts list">
         <div class="tabs" id="tabs" role="group" aria-label="List"></div>
-        <div class="row controls">
-          <input id="search" type="search" placeholder="Search usernames" aria-label="Search usernames">
+        <div class="toolbar">
+          <input id="search" type="search" placeholder="Search" aria-label="Search usernames">
           <select id="sort" aria-label="Sort">
             <option value="az">Username A to Z</option>
             <option value="za">Username Z to A</option>
@@ -248,36 +324,40 @@ footer{margin-top:20px;font-size:.85rem}
             <option value="old">Oldest first</option>
           </select>
           <select id="size" aria-label="Rows per page">
-            <option value="25">25 per page</option>
-            <option value="50">50 per page</option>
-            <option value="100">100 per page</option>
+            <option value="25">25 / page</option>
+            <option value="50">50 / page</option>
+            <option value="100">100 / page</option>
           </select>
-          <label class="check-pill"><input id="hideDeleted" type="checkbox"> Hide __deleted__</label>
+          <label class="check-label"><input id="hideDeleted" type="checkbox"> Hide __deleted__</label>
         </div>
-      </div>
-      <div class="row">
-        <button id="csvBtn" type="button">Export CSV</button>
-        <button id="txtBtn" type="button">Export TXT</button>
-        <span class="muted" id="count" aria-live="polite"></span>
-      </div>
-      <p class="muted" id="hint"></p>
-      <ul id="list"></ul>
-      <div class="row pager">
-        <button id="prev" type="button">Previous</button>
-        <span id="pageInfo"></span>
-        <button id="next" type="button">Next</button>
-      </div>
-    </section>
-  </div>
-</main>
-<footer class="muted">Not affiliated with or endorsed by Instagram or Meta.</footer>
+        <div class="export-strip">
+          <span class="muted" id="count" aria-live="polite"></span>
+          <div class="row">
+            <button id="csvBtn" type="button">Download CSV</button>
+            <button id="txtBtn" type="button">Download TXT</button>
+          </div>
+        </div>
+        <p class="hint" id="hint"></p>
+        <ul id="list"></ul>
+        <div class="pager">
+          <button id="prev" type="button">Previous</button>
+          <span id="pageInfo" class="muted"></span>
+          <button id="next" type="button">Next</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>Not affiliated with or endorsed by Instagram or Meta.</footer>
 </div>
 
 <dialog id="modal" aria-labelledby="modalTitle">
-  <h2 id="modalTitle">How to Export</h2>
+  <h2 id="modalTitle" style="margin:0 0 8px;font-size:17px">How to Export</h2>
   <div id="modalSteps"></div>
   <p class="muted">Menu names can differ slightly between app versions.</p>
-  <form method="dialog"><button class="primary">Got it</button></form>
+  <form method="dialog" style="margin-top:12px;text-align:right">
+    <button class="primary">Got it</button>
+  </form>
 </dialog>
 <div id="toast" role="status"></div>
 
@@ -450,28 +530,38 @@ function render() {
 
   const d = compare();
   const ratio = d.following.length ? (d.followers.length / d.following.length).toFixed(2) : 'n/a';
+  $('ringRatio').textContent = ratio === 'n/a' ? 'FC' : ratio;
+  $('ratioText').textContent = 'Followers ÷ following: ' + ratio;
+
   $('kpis').replaceChildren(...[
-    ['Followers', d.followers.length], ['Following', d.following.length], ['Mutuals', d.mutual.length],
-    ["Don't follow back", d.nfbAll.length], ['Fans', d.fans.length], ['Followers ÷ following', ratio]
+    ['Followers', d.followers.length],
+    ['Following', d.following.length],
+    ['Mutuals', d.mutual.length],
+    ["Don't follow back", d.nfbAll.length],
+    ['Fans', d.fans.length]
   ].map(([label, value]) => {
-    const box = el('div', undefined, 'kpi');
-    box.append(el('b', value.toLocaleString()), el('span', label));
-    return box;
+    const span = el('span');
+    span.append(el('b', value.toLocaleString()), el('small', label));
+    return span;
   }));
 
-  const parts = [['Mutuals', d.mutual.length, '--mutual'], ["Don't follow back", d.nfbAll.length, '--nfb'], ['Fans', d.fans.length, '--fan']];
+  const parts = [
+    ['Mutuals', d.mutual.length, 'var(--ig-mutual)'],
+    ["Don't follow back", d.nfbAll.length, 'var(--ig-nfb)'],
+    ['Fans', d.fans.length, 'var(--ig-fan)']
+  ];
   const total = parts.reduce((sum, p) => sum + p[1], 0);
   const pct = n => total ? (n / total * 100).toFixed(1) : '0.0';
   $('bar').replaceChildren(...parts.map(([, n, color]) => {
     const seg = el('i');
     seg.style.width = (total ? n / total * 100 : 0) + '%';
-    seg.style.background = 'var(' + color + ')';
+    seg.style.background = color;
     return seg;
   }));
   $('bar').setAttribute('aria-label', parts.map(([l, n]) => l + ' ' + pct(n) + '%').join(', '));
   $('legend').replaceChildren(...parts.map(([label, n, color]) => {
     const item = el('span'), dot = el('i');
-    dot.style.background = 'var(' + color + ')';
+    dot.style.background = color;
     item.append(dot, document.createTextNode(label + ': ' + n.toLocaleString() + ' (' + pct(n) + '%)'));
     return item;
   }));
@@ -497,9 +587,9 @@ function renderList(d = compare()) {
   $('list').replaceChildren(...slice.map(({ u, t }) => {
     const li = el('li');
     const isMutual = d.followerSet.has(u) && d.followingSet.has(u);
-    const ring = el('span', undefined, isMutual ? 'ring mutual' : 'ring');
-    ring.append(el('span', initials(u), 'avatar'));
-    li.append(ring);
+    const av = el('span', undefined, isMutual ? 'ig-avatar mutual' : 'ig-avatar');
+    av.append(el('span', initials(u)));
+    li.append(av);
 
     const who = el('div', undefined, 'who');
     let name;
@@ -510,7 +600,7 @@ function renderList(d = compare()) {
       name.rel = 'noopener noreferrer';
     } else name = el('strong', u);
     const meta = formatDate(t) || 'Timestamp unavailable';
-    who.append(name, el('small', isMutual ? 'Mutual • ' + meta : meta));
+    who.append(name, el('small', isMutual ? 'Mutual · ' + meta : meta));
 
     const copy = el('button', 'Copy');
     copy.type = 'button';
@@ -518,9 +608,10 @@ function renderList(d = compare()) {
     copy.setAttribute('aria-label', 'Copy username ' + u);
 
     const listed = state.whitelist.has(u);
-    const toggle = el('button', listed ? 'Whitelisted' : 'Whitelist');
+    const toggle = el('button', listed ? 'Following (Whitelisted)' : 'Whitelist');
     toggle.type = 'button';
     toggle.dataset.white = u;
+    if (listed) toggle.className = 'whitelisted';
     li.append(who, copy, toggle);
     return li;
   }));
@@ -658,17 +749,6 @@ $('list').onclick = e => {
   const saved = store.set('whitelist', [...state.whitelist]);
   renderList();
   toast(!saved ? 'Changed for now, but this browser blocked saving it.' : removing ? 'Removed from whitelist' : 'Added to whitelist');
-};
-
-function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  $('themeBtn').textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
-}
-applyTheme(store.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-$('themeBtn').onclick = () => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  applyTheme(next);
-  store.set('theme', next);
 };
 
 $('modalSteps').append(document.querySelector('.steps').cloneNode(true));
