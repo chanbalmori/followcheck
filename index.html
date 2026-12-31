@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The browser itself blocks every network request from this page. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>FollowCheck: compare Instagram exports locally</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f6fa;--card:#fff;--text:#191b23;--muted:#626779;--line:#e1e2ea;--accent:#5b45d6;--on:#fff;--mutual:#168a5b;--nfb:#d0453e;--fan:#2474c6;color-scheme:light}
+:root[data-theme=dark]{--bg:#101116;--card:#191b23;--text:#edeef4;--muted:#a1a6b8;--line:#2d303c;--accent:#a596ff;--on:#14121f;--mutual:#43c08a;--nfb:#ff7b72;--fan:#66b0f5;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.05rem;margin:0 0 8px}
+code{overflow-wrap:anywhere}
+p{margin:6px 0}.muted{color:var(--muted)}
+button,select,input[type=search]{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+#drop{border:2px dashed var(--line);text-align:center;padding:28px 16px}
+body.dragging #drop{border-color:var(--accent)}
+#drop .row{justify-content:center;margin-top:12px}
+.status{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.chip{border:1px solid var(--line);border-radius:99px;padding:2px 12px;font-size:.85rem}
+.chip.ok{border-color:var(--mutual);color:var(--mutual)}
+#messages p{color:var(--nfb);overflow-wrap:anywhere}
+ol{padding-left:22px;margin:8px 0}li{margin:4px 0}
+summary{cursor:pointer;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:1.7rem;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.85rem;color:var(--muted)}
+.bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:.88rem}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.controls{margin:12px 0}.controls input[type=search]{flex:1;min-width:180px}
+#list{list-style:none;padding:0;margin:0}
+#list li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:9px 0;margin:0}
+.who{flex:1;min-width:170px;overflow-wrap:anywhere}
+.who a,.who strong{color:inherit;font-weight:600}
+.who small{display:block;color:var(--muted)}
+#list button{padding:4px 10px;font-size:.85rem}
+.pager{justify-content:space-between;margin-top:12px}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;max-width:540px;width:calc(100% - 32px);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>FollowCheck</h1>
+    <div class="muted">Your files stay in this browser. No uploads, no login.</div>
+  </div>
+  <div class="row">
+    <button id="helpBtn" type="button">How to Export</button>
+    <button id="themeBtn" type="button"></button>
+  </div>
+</header>
+
+<noscript><p>This app needs JavaScript. It runs entirely on your device.</p></noscript>
+
+<main>
+  <section class="card" id="drop" aria-label="Load files">
+    <h2>Drop your Instagram JSON files here</h2>
+    <p class="muted">Add <code>following.json</code> and <code>followers_1.json</code> (plus followers_2.json and so on, if you have them). You can also drop the unzipped export folder.</p>
+    <div class="row">
+      <button id="pickBtn" class="primary" type="button">Choose files</button>
+      <button id="sampleBtn" type="button">Load Sample Data</button>
+      <button id="resetBtn" type="button" hidden>Clear data</button>
+    </div>
+    <input id="file" type="file" accept=".json,application/json" multiple hidden>
+    <div class="status" id="status" aria-live="polite"></div>
+    <div id="messages" role="alert"></div>
+  </section>
+
+  <details class="card" id="helper" open>
+    <summary>Upload helper: how to get your files</summary>
+    <ol class="steps">
+      <li>Go to More (3 lines) -&gt; Settings -&gt; Accounts Center -&gt; Your information and permissions -&gt; Export your information</li>
+      <li>Click Create export -&gt; select IG Profile -&gt; Export to device</li>
+      <li>Customize information: Followers and following</li>
+      <li>Date range: All time</li>
+      <li>Format: JSON</li>
+      <li>Click Start export and wait for the email/notification that your Meta information is ready to download (note the limited download window)</li>
+    </ol>
+    <p class="muted">Unzip the download. The files are usually in <code>connections/followers_and_following/</code>.</p>
+  </details>
+
+  <div id="results" hidden>
+    <p id="sampleNote" class="chip" hidden>Showing sample data with made-up accounts</p>
+    <div class="kpis" id="kpis"></div>
+
+    <section class="card">
+      <h2>Ratio breakdown</h2>
+      <div class="bar" id="bar" role="img"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <section class="card">
+      <div class="tabs" id="tabs" role="group" aria-label="List"></div>
+      <div class="row controls">
+        <input id="search" type="search" placeholder="Search usernames" aria-label="Search usernames">
+        <select id="sort" aria-label="Sort">
+          <option value="az">Username A to Z</option>
+          <option value="za">Username Z to A</option>
+          <option value="new">Newest first</option>
+          <option value="old">Oldest first</option>
+        </select>
+        <select id="size" aria-label="Rows per page">
+          <option value="25">25 per page</option>
+          <option value="50">50 per page</option>
+          <option value="100">100 per page</option>
+        </select>
+        <label><input id="hideDeleted" type="checkbox"> Hide __deleted__</label>
+      </div>
+      <div class="row">
+        <button id="csvBtn" type="button">Export CSV</button>
+        <button id="txtBtn" type="button">Export TXT</button>
+        <span class="muted" id="count" aria-live="polite"></span>
+      </div>
+      <p class="muted" id="hint"></p>
+      <ul id="list"></ul>
+      <div class="row pager">
+        <button id="prev" type="button">Previous</button>
+        <span id="pageInfo"></span>
+        <button id="next" type="button">Next</button>
+      </div>
+    </section>
+  </div>
+</main>
+<p class="muted">Not affiliated with or endorsed by Instagram or Meta.</p>
+</div>
+
+<dialog id="modal" aria-labelledby="modalTitle">
+  <h2 id="modalTitle">How to Export</h2>
+  <div id="modalSteps"></div>
+  <p class="muted">Menu names can differ slightly between app versions.</p>
+  <form method="dialog"><button class="primary">Got it</button></form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* Storage can be blocked (private mode etc.), so every access is guarded. */
+const store = {
+  get(key, fallback) {
+    try { const v = localStorage.getItem('followcheck.' + key); return v === null ? fallback : JSON.parse(v); }
+    catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem('followcheck.' + key, JSON.stringify(value)); return true; }
+    catch { return false; }
+  }
+};
+
+const savedList = store.get('whitelist', []);
+const state = {
+  followerFiles: new Map(),   // file key -> entries
+  following: null,
+  sample: false,
+  tab: 'nfb',
+  page: 1,
+  query: '',
+  sort: store.get('sort', 'az'),
+  size: store.get('size', 50),
+  hideDeleted: store.get('hideDeleted', true),
+  whitelist: new Set(Array.isArray(savedList) ? savedList : [])
+};
+
+const TABS = [
+  ['nfb', "Don't follow back", 'You follow them, they do not follow you. Whitelisted accounts are left out.'],
+  ['fans', 'Fans', 'They follow you, you do not follow them.'],
+  ['mutual', 'Mutuals', 'You follow each other.'],
+  ['followers', 'Followers', 'Everyone who follows you.'],
+  ['following', 'Following', 'Everyone you follow.'],
+  ['white', 'Whitelist', 'Accounts you have whitelisted. Saved in this browser only.']
+];
+
+const isDeleted = u => u.startsWith('__deleted__');
+const isHandle = u => /^[a-z0-9._]{1,30}$/.test(u) && !isDeleted(u);
+
+/* ---------- Parsing ---------- */
+function usernameFromHref(href) {
+  const m = /instagram\.com\/(?:_u\/)?([^/?#]+)/i.exec(href || '');
+  return m ? m[1] : '';
+}
+
+function toEntries(records) {
+  const out = [];
+  for (const r of records) {
+    const s = r && Array.isArray(r.string_list_data) ? r.string_list_data[0] : null;
+    if (!s) continue;
+    // followers files carry the name in "value"; following.json often uses "title".
+    const name = String(s.value || r.title || usernameFromHref(s.href)).trim().toLowerCase();
+    if (name) out.push({ u: name, t: Number(s.timestamp) || 0 });
+  }
+  return out;
+}
+
+/* Decide what a file is from its contents first, its name second. */
+function detect(data, filename) {
+  const name = filename.toLowerCase();
+  let kind = null, records = null;
+  if (data && Array.isArray(data.relationships_following)) { kind = 'following'; records = data.relationships_following; }
+  else if (data && Array.isArray(data.relationships_followers)) { kind = 'followers'; records = data.relationships_followers; }
+  else if (Array.isArray(data) && !/pending|request|blocked|restricted|unfollow/.test(name)) {
+    kind = /^following/.test(name) ? 'following' : 'followers'; records = data;
+  }
+  if (!kind) return null;
+  const entries = toEntries(records);
+  if (records.length && !entries.length) return null;
+  return { kind, entries };
+}
+
+const RELEVANT = /^(followers(_\d+)?|following)( ?\(\d+\))?\.json$/i;
+
+async function loadFiles(items) {
+  const errors = [], parsed = [];
+  for (const { file, fromFolder } of items) {
+    if (fromFolder && !RELEVANT.test(file.name)) continue;
+    if (/\.zip$/i.test(file.name)) { errors.push(file.name + ': unzip it first, then add the JSON files.'); continue; }
+    if (/\.html?$/i.test(file.name)) { errors.push(file.name + ': this is an HTML export. Request a new one with Format: JSON.'); continue; }
+    try {
+      const found = detect(JSON.parse((await file.text()).replace(/^\uFEFF/, '')), file.name);
+      if (found) parsed.push({ ...found, key: file.webkitRelativePath || file.name });
+      else errors.push(file.name + ': not a followers or following file, so it was skipped.');
+    } catch { errors.push(file.name + ': could not be read as JSON.'); }
+  }
+  if (parsed.length) {
+    if (state.sample) clearData();           // never mix sample and real data
+    const newFollowing = parsed.filter(p => p.kind === 'following');
+    if (newFollowing.length) state.following = newFollowing.flatMap(p => p.entries);
+    for (const p of parsed) if (p.kind === 'followers') state.followerFiles.set(p.key, p.entries);
+    state.page = 1;
+  } else if (!errors.length) {
+    errors.push('No followers or following JSON files were found.');
+  }
+  $('messages').replaceChildren(...errors.map(t => el('p', t)));
+  render();
+}
+
+/* ---------- Comparison ---------- */
+function toMap(entries) {
+  const map = new Map();
+  for (const e of entries) {
+    if (state.hideDeleted && isDeleted(e.u)) continue;
+    const old = map.get(e.u);
+    if (old === undefined || e.t > old) map.set(e.u, e.t);
+  }
+  return map;
+}
+
+function compare() {
+  const followers = toMap([...state.followerFiles.values()].flat());
+  const following = toMap(state.following || []);
+  const rows = (map, keep) => [...map].filter(([u]) => keep(u)).map(([u, t]) => ({ u, t }));
+  const all = () => true;
+  const white = [...state.whitelist]
+    .filter(u => !(state.hideDeleted && isDeleted(u)))
+    .map(u => ({ u, t: following.get(u) || followers.get(u) || 0 }));
+  return {
+    followers: rows(followers, all),
+    following: rows(following, all),
+    mutual: rows(following, u => followers.has(u)),
+    fans: rows(followers, u => !following.has(u)),
+    nfbAll: rows(following, u => !followers.has(u)),
+    nfb: rows(following, u => !followers.has(u) && !state.whitelist.has(u)),
+    white
+  };
+}
+
+function visibleRows(data) {
+  const q = state.query.trim().toLowerCase().replace(/^@/, '');
+  const rows = data[state.tab].filter(r => r.u.includes(q));
+  const byName = (a, b) => a.u < b.u ? -1 : a.u > b.u ? 1 : 0;
+  const sorters = {
+    az: byName,
+    za: (a, b) => byName(b, a),
+    new: (a, b) => b.t - a.t || byName(a, b),
+    old: (a, b) => a.t - b.t || byName(a, b)
+  };
+  return rows.sort(sorters[state.sort] || byName);
+}
+
+/* ---------- Rendering (textContent only, so file contents never run as HTML) ---------- */
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+const formatDate = t => t ? new Date(t * 1000).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+
+function render() {
+  const hasFollowers = state.followerFiles.size > 0, hasFollowing = state.following !== null;
+  const chip = (ok, yes, no) => el('span', ok ? '✓ ' + yes : no, ok ? 'chip ok' : 'chip');
+  $('status').replaceChildren(
+    chip(hasFollowing, 'Following loaded', 'Waiting for following.json'),
+    chip(hasFollowers, 'Followers loaded (' + state.followerFiles.size + (state.followerFiles.size === 1 ? ' file)' : ' files)'), 'Waiting for followers_1.json')
+  );
+  $('resetBtn').hidden = !hasFollowers && !hasFollowing;
+  const ready = hasFollowers && hasFollowing;
+  $('results').hidden = !ready;
+  $('sampleNote').hidden = !state.sample;
+  if (!ready) return;
+
+  const d = compare();
+  const ratio = d.following.length ? (d.followers.length / d.following.length).toFixed(2) : 'n/a';
+  $('kpis').replaceChildren(...[
+    ['Followers', d.followers.length], ['Following', d.following.length], ['Mutuals', d.mutual.length],
+    ["Don't follow back", d.nfbAll.length], ['Fans', d.fans.length], ['Followers ÷ following', ratio]
+  ].map(([label, value]) => {
+    const box = el('div', undefined, 'kpi');
+    box.append(el('b', value.toLocaleString()), el('span', label));
+    return box;
+  }));
+
+  const parts = [['Mutuals', d.mutual.length, '--mutual'], ["Don't follow back", d.nfbAll.length, '--nfb'], ['Fans', d.fans.length, '--fan']];
+  const total = parts.reduce((sum, p) => sum + p[1], 0);
+  const pct = n => total ? (n / total * 100).toFixed(1) : '0.0';
+  $('bar').replaceChildren(...parts.map(([, n, color]) => {
+    const seg = el('i');
+    seg.style.width = (total ? n / total * 100 : 0) + '%';
+    seg.style.background = 'var(' + color + ')';
+    return seg;
+  }));
+  $('bar').setAttribute('aria-label', parts.map(([l, n]) => l + ' ' + pct(n) + '%').join(', '));
+  $('legend').replaceChildren(...parts.map(([label, n, color]) => {
+    const item = el('span'), dot = el('i');
+    dot.style.background = 'var(' + color + ')';
+    item.append(dot, document.createTextNode(label + ': ' + n.toLocaleString() + ' (' + pct(n) + '%)'));
+    return item;
+  }));
+
+  renderList(d);
+}
+
+function renderList(d = compare()) {
+  $('tabs').replaceChildren(...TABS.map(([id, label]) => {
+    const b = el('button', label + ' (' + d[id].length.toLocaleString() + ')');
+    b.type = 'button';
+    b.dataset.tab = id;
+    b.setAttribute('aria-pressed', String(state.tab === id));
+    return b;
+  }));
+  $('hint').textContent = TABS.find(t => t[0] === state.tab)[2];
+
+  const rows = visibleRows(d);
+  const pages = Math.max(1, Math.ceil(rows.length / state.size));
+  state.page = Math.min(Math.max(1, state.page), pages);
+  const slice = rows.slice((state.page - 1) * state.size, state.page * state.size);
+
+  $('list').replaceChildren(...slice.map(({ u, t }) => {
+    const li = el('li'), who = el('div', undefined, 'who');
+    let name;
+    if (isHandle(u)) {
+      name = el('a', u);
+      name.href = 'https://www.instagram.com/' + encodeURIComponent(u) + '/';
+      name.target = '_blank';
+      name.rel = 'noopener noreferrer';
+    } else name = el('strong', u);
+    who.append(name, el('small', formatDate(t)));
+    const copy = el('button', 'Copy');
+    copy.type = 'button';
+    copy.dataset.copy = u;
+    copy.setAttribute('aria-label', 'Copy username ' + u);
+    const listed = state.whitelist.has(u);
+    const toggle = el('button', listed ? 'Remove from whitelist' : 'Whitelist');
+    toggle.type = 'button';
+    toggle.dataset.white = u;
+    li.append(who, copy, toggle);
+    return li;
+  }));
+  if (!slice.length) $('list').append(el('li', state.query ? 'No usernames match your search.' : 'Nothing in this list.', 'muted'));
+
+  $('count').textContent = rows.length.toLocaleString() + ' account' + (rows.length === 1 ? '' : 's');
+  $('pageInfo').textContent = 'Page ' + state.page + ' of ' + pages;
+  $('prev').disabled = state.page <= 1;
+  $('next').disabled = state.page >= pages;
+  $('csvBtn').disabled = $('txtBtn').disabled = !rows.length;
+}
+
+/* ---------- Actions ---------- */
+let toastTimer;
+function toast(message) {
+  $('toast').textContent = message;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 1800);
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); toast('Copied ' + text); return; } catch { /* fall back */ }
+  const area = el('textarea');
+  area.value = text;
+  document.body.append(area);
+  area.select();
+  const ok = document.execCommand('copy');
+  area.remove();
+  toast(ok ? 'Copied ' + text : 'Copy failed. Select the name and copy it manually.');
+}
+
+function exportList(type) {
+  const rows = visibleRows(compare());   // current tab and search, all pages
+  const cell = v => '"' + String(v).replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""') + '"';
+  const body = type === 'csv'
+    ? ['username,profile_url,date'].concat(rows.map(r => [
+        cell(r.u),
+        cell(isHandle(r.u) ? 'https://www.instagram.com/' + r.u + '/' : ''),
+        cell(r.t ? new Date(r.t * 1000).toISOString().slice(0, 10) : '')
+      ].join(','))).join('\r\n')
+    : rows.map(r => r.u).join('\n');
+  const link = el('a');
+  link.href = URL.createObjectURL(new Blob([body + '\n'], { type: type === 'csv' ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8' }));
+  link.download = 'followcheck-' + state.tab + '.' + type;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function clearData() {
+  state.followerFiles.clear();
+  state.following = null;
+  state.sample = false;
+  state.page = 1;
+  state.query = $('search').value = '';
+}
+
+function loadSample() {
+  clearData();
+  const day = 86400, start = 1700000000;
+  const make = (prefix, n, offset) => Array.from({ length: n }, (_, i) =>
+    ({ u: prefix + String(i + 1).padStart(2, '0'), t: start + (offset + i) * day }));
+  const mutual = make('sample.friend_', 42, 0);
+  state.followerFiles.set('sample', mutual.concat(make('sample.fan_', 18, 60)));
+  state.following = mutual.concat(make('sample.brand_', 31, 100), [{ u: '__deleted__sample1', t: start }, { u: '__deleted__sample2', t: start + day }]);
+  state.sample = true;
+  $('messages').replaceChildren();
+  render();
+}
+
+/* Walk a dropped folder. */
+async function walk(entry, out, inFolder) {
+  if (entry.isFile) {
+    out.push({ file: await new Promise((res, rej) => entry.file(res, rej)), fromFolder: inFolder });
+    return;
+  }
+  const reader = entry.createReader();
+  for (;;) {   // readEntries returns results in batches
+    const batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+    if (!batch.length) break;
+    for (const child of batch) await walk(child, out, true);
+  }
+}
+
+/* ---------- Events ---------- */
+let dragDepth = 0;
+const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+addEventListener('dragenter', e => { if (hasFiles(e)) { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); } });
+addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+addEventListener('dragleave', e => { if (hasFiles(e) && --dragDepth <= 0) document.body.classList.remove('dragging'); });
+addEventListener('drop', async e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  dragDepth = 0;
+  document.body.classList.remove('dragging');
+  // Both lists must be read before the first await.
+  const plain = [...e.dataTransfer.files];
+  const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  let items = [];
+  try { for (const entry of entries) await walk(entry, items, false); } catch { items = []; }
+  if (!items.length) items = plain.map(file => ({ file }));
+  loadFiles(items);
+});
+
+$('pickBtn').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  await loadFiles([...e.target.files].map(file => ({ file })));
+  e.target.value = '';
+};
+$('sampleBtn').onclick = loadSample;
+$('resetBtn').onclick = () => { clearData(); $('messages').replaceChildren(); render(); };
+
+$('tabs').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  state.tab = b.dataset.tab;
+  state.page = 1;
+  renderList();
+  $('tabs').querySelector('[data-tab="' + state.tab + '"]').focus();
+};
+$('search').oninput = e => { state.query = e.target.value; state.page = 1; renderList(); };
+$('sort').onchange = e => { state.sort = e.target.value; store.set('sort', state.sort); state.page = 1; renderList(); };
+$('size').onchange = e => { state.size = Number(e.target.value); store.set('size', state.size); state.page = 1; renderList(); };
+$('hideDeleted').onchange = e => { state.hideDeleted = e.target.checked; store.set('hideDeleted', state.hideDeleted); state.page = 1; render(); };
+$('prev').onclick = () => { state.page--; renderList(); };
+$('next').onclick = () => { state.page++; renderList(); };
+$('csvBtn').onclick = () => exportList('csv');
+$('txtBtn').onclick = () => exportList('txt');
+
+$('list').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.copy) return copyText(b.dataset.copy);
+  const u = b.dataset.white;
+  const removing = state.whitelist.delete(u);
+  if (!removing) state.whitelist.add(u);
+  const saved = store.set('whitelist', [...state.whitelist]);
+  renderList();
+  toast(!saved ? 'Changed for now, but this browser blocked saving it.' : removing ? 'Removed from whitelist' : 'Added to whitelist');
+};
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $('themeBtn').textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+}
+applyTheme(store.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('themeBtn').onclick = () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  store.set('theme', next);
+};
+
+$('modalSteps').append(document.querySelector('.steps').cloneNode(true));
+$('helpBtn').onclick = () => $('modal').showModal();
+$('modal').onclick = e => { if (e.target === $('modal')) $('modal').close(); };
+
+$('hideDeleted').checked = state.hideDeleted;
+$('sort').value = state.sort;
+$('size').value = String(state.size);
+render();
+</script>
+</body>
+</html>

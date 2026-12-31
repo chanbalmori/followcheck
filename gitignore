@@ -1,0 +1,14 @@
+# Personal Instagram data: never commit
+followers*.json
+following*.json
+connections/
+instagram-*/
+*.zip
+followcheck-*.csv
+followcheck-*.txt
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
