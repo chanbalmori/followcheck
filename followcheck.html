@@ -10,23 +10,27 @@
 <link rel="icon" href="data:,">
 <style>
 :root{
-  --bg:#f4f5f9;--bg-glow:radial-gradient(900px 420px at 50% -120px,rgba(91,69,214,.14),transparent 70%);
-  --card:#ffffff;--card-soft:#f8f9fc;--text:#141720;--muted:#5e6478;--line:#e2e5ef;
-  --accent:#5b45d6;--accent-soft:rgba(91,69,214,.11);--on:#ffffff;
-  --mutual:#158057;--mutual-soft:rgba(21,128,87,.12);
-  --nfb:#c93b35;--nfb-soft:rgba(201,59,53,.12);
-  --fan:#1e6ec2;--fan-soft:rgba(30,110,194,.12);
-  --shadow:0 1px 2px rgba(20,23,32,.04),0 8px 24px rgba(20,23,32,.04);
+  --bg:#fafafa;
+  --bg-glow:radial-gradient(860px 360px at 50% -110px,rgba(225,48,108,.12),rgba(247,119,55,.08) 45%,transparent 72%);
+  --card:#ffffff;--card-soft:#f3f4f6;--text:#111318;--muted:#656b7a;--line:#e5e7eb;
+  --accent:#d62976;--accent-soft:rgba(214,41,118,.10);--on:#ffffff;
+  --ig-grad:linear-gradient(135deg,#f58529 0%,#dd2a7b 52%,#8134af 100%);
+  --mutual:#0f9d68;--mutual-soft:rgba(15,157,104,.12);
+  --nfb:#e11d48;--nfb-soft:rgba(225,29,72,.11);
+  --fan:#0284c7;--fan-soft:rgba(2,132,199,.12);
+  --shadow:0 1px 2px rgba(17,19,24,.04),0 8px 22px rgba(17,19,24,.04);
   color-scheme:light
 }
 :root[data-theme=dark]{
-  --bg:#0d0f14;--bg-glow:radial-gradient(920px 420px at 50% -120px,rgba(165,150,255,.16),transparent 70%);
-  --card:#151821;--card-soft:#1b1f2b;--text:#eef0f7;--muted:#9fa6bd;--line:#282d3d;
-  --accent:#a596ff;--accent-soft:rgba(165,150,255,.15);--on:#12101d;
-  --mutual:#42c28b;--mutual-soft:rgba(66,194,139,.14);
-  --nfb:#ff7b72;--nfb-soft:rgba(255,123,114,.14);
-  --fan:#66b0f5;--fan-soft:rgba(102,176,245,.14);
-  --shadow:0 1px 2px rgba(0,0,0,.28),0 12px 28px rgba(0,0,0,.24);
+  --bg:#090a0f;
+  --bg-glow:radial-gradient(880px 360px at 50% -110px,rgba(221,42,123,.18),rgba(129,52,175,.12) 48%,transparent 72%);
+  --card:#12141c;--card-soft:#191c27;--text:#f3f4f6;--muted:#9ca3af;--line:#262b38;
+  --accent:#ff5c93;--accent-soft:rgba(255,92,147,.16);--on:#140910;
+  --ig-grad:linear-gradient(135deg,#fd5949 0%,#d6249f 55%,#285AEB 100%);
+  --mutual:#34d399;--mutual-soft:rgba(52,211,153,.14);
+  --nfb:#fb7185;--nfb-soft:rgba(251,113,133,.14);
+  --fan:#38bdf8;--fan-soft:rgba(56,189,248,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.28);
   color-scheme:dark
 }
 *{box-sizing:border-box}
@@ -38,25 +42,28 @@ body{
   font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   -webkit-font-smoothing:antialiased
 }
-.wrap{max-width:1000px;margin:0 auto;padding:24px 18px 48px}
+.wrap{max-width:980px;margin:0 auto;padding:22px 16px 48px}
 header{
   display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
   padding-bottom:14px;border-bottom:1px solid var(--line)
 }
 .brand{display:flex;align-items:center;gap:12px}
-.logo{
-  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--fan)));
-  color:var(--on);font-weight:800;font-size:1.05rem;box-shadow:var(--shadow)
+.logo-ring{
+  width:42px;height:42px;border-radius:14px;padding:2px;
+  background:var(--ig-grad);display:grid;place-items:center;box-shadow:var(--shadow)
 }
-h1{font-size:1.35rem;letter-spacing:-.02em;margin:0;line-height:1.2}
-h2{font-size:1.05rem;letter-spacing:-.01em;margin:0 0 6px}
-code{overflow-wrap:anywhere;background:var(--card-soft);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.88em}
+.logo-inner{
+  width:100%;height:100%;border-radius:12px;background:var(--card);
+  display:grid;place-items:center;font-weight:800;font-size:.95rem;letter-spacing:-.03em
+}
+h1{font-size:1.32rem;letter-spacing:-.02em;margin:0;line-height:1.15}
+h2{font-size:1.02rem;letter-spacing:-.01em;margin:0 0 6px}
+code{overflow-wrap:anywhere;background:var(--card-soft);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.86em}
 p{margin:6px 0}.muted{color:var(--muted)}
 .privacy-pill{
-  display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--mutual);
-  background:var(--mutual-soft);border:1px solid color-mix(in srgb,var(--mutual) 30%,transparent);
-  border-radius:99px;padding:2px 10px;margin-top:4px;font-weight:600
+  display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--mutual);
+  background:var(--mutual-soft);border:1px solid color-mix(in srgb,var(--mutual) 32%,transparent);
+  border-radius:99px;padding:2px 10px;margin-top:5px;font-weight:600
 }
 button,select,input[type=search]{
   font:inherit;color:inherit;background:var(--card-soft);
@@ -67,25 +74,28 @@ button{cursor:pointer;font-weight:500}
 button:hover:not(:disabled){border-color:var(--accent);background:var(--card)}
 button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{opacity:.45;cursor:default}
-button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
-button.primary:hover:not(:disabled){filter:brightness(1.06)}
+button.primary{
+  background:var(--ig-grad);border:0;color:#fff;font-weight:600;
+  box-shadow:0 4px 14px rgba(214,41,118,.25)
+}
+button.primary:hover:not(:disabled){filter:brightness(1.05)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .card{
-  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
   padding:18px;margin-top:14px;box-shadow:var(--shadow)
 }
 #drop{
-  border:2px dashed var(--line);text-align:center;padding:30px 20px;
+  border:1.5px dashed var(--line);text-align:center;padding:28px 18px;
   transition:border-color .18s,background .18s,padding .2s
 }
 body.dragging #drop{border-color:var(--accent);background:var(--accent-soft)}
-#drop.compact{padding:18px 20px}
-#drop .row{justify-content:center;margin-top:14px}
-.status{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+#drop.compact{padding:16px 18px}
+#drop .row{justify-content:center;margin-top:12px}
+.status{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
 .chip{
   border:1px solid var(--line);background:var(--card-soft);
-  border-radius:99px;padding:4px 12px;font-size:.84rem;font-weight:500
+  border-radius:99px;padding:4px 12px;font-size:.83rem;font-weight:500
 }
 .chip.ok{border-color:color-mix(in srgb,var(--mutual) 45%,transparent);background:var(--mutual-soft);color:var(--mutual)}
 #messages p{color:var(--nfb);overflow-wrap:anywhere;font-size:.9rem}
@@ -93,61 +103,67 @@ ol{padding-left:22px;margin:10px 0}li{margin:5px 0}
 summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;justify-content:space-between}
 summary::after{content:"+";font-size:1.2rem;color:var(--muted)}
 details[open] summary::after{content:"-"}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:10px;margin-top:14px}
 .kpi{
-  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
   padding:14px 16px;box-shadow:var(--shadow)
 }
-.kpi b{display:block;font-size:1.75rem;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.kpi span{font-size:.82rem;color:var(--muted);margin-top:4px;display:block}
-.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--card-soft);border:1px solid var(--line)}
+.kpi b{display:block;font-size:1.68rem;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.8rem;color:var(--muted);margin-top:4px;display:block}
+.bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--card-soft);border:1px solid var(--line)}
 .bar i{display:block;height:100%;transition:width .35s ease}
-.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:.88rem;color:var(--muted)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:.86rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:6px;vertical-align:-1px}
 .explorer-head{
   position:sticky;top:0;z-index:5;background:var(--card);
-  margin:-18px -18px 14px;padding:16px 18px 14px;
-  border-bottom:1px solid var(--line);border-radius:16px 16px 0 0
+  margin:-18px -18px 14px;padding:14px 18px;
+  border-bottom:1px solid var(--line);border-radius:18px 18px 0 0
 }
-.tabs{display:flex;flex-wrap:wrap;gap:6px}
-.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
-.controls{margin:12px 0 0}.controls input[type=search]{flex:1;min-width:190px}
-.check-pill{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--muted);padding:4px 8px;border-radius:8px;background:var(--card-soft);border:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding-bottom:2px;scrollbar-width:thin}
+.tabs button{white-space:nowrap;border-radius:99px;padding:6px 14px;font-size:.88rem}
+.tabs button[aria-pressed=true]{background:var(--ig-grad);border:0;color:#fff;font-weight:600}
+.controls{margin:12px 0 0}.controls input[type=search]{flex:1;min-width:190px;border-radius:99px;padding-left:16px}
+.check-pill{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;color:var(--muted);padding:6px 11px;border-radius:99px;background:var(--card-soft);border:1px solid var(--line)}
 #list{list-style:none;padding:0;margin:0}
 #list li{
   display:flex;flex-wrap:wrap;gap:10px;align-items:center;
-  border-top:1px solid var(--line);padding:10px 4px;margin:0
+  border-top:1px solid var(--line);padding:10px 6px;margin:0;border-radius:10px
 }
+#list li:hover{background:var(--card-soft)}
+.ring{
+  width:40px;height:40px;border-radius:99px;padding:2px;flex:0 0 40px;
+  background:var(--line);display:grid;place-items:center
+}
+.ring.mutual{background:var(--ig-grad)}
 .avatar{
-  width:34px;height:34px;border-radius:99px;flex:0 0 34px;
-  display:grid;place-items:center;font-size:.78rem;font-weight:700;
-  background:var(--accent-soft);color:var(--accent);border:1px solid var(--line)
+  width:100%;height:100%;border-radius:99px;background:var(--card);
+  display:grid;place-items:center;font-size:.76rem;font-weight:700;color:var(--text)
 }
 .who{flex:1;min-width:170px;overflow-wrap:anywhere}
 .who a,.who strong{color:inherit;font-weight:600;text-decoration:none}
 .who a:hover{text-decoration:underline;color:var(--accent)}
-.who small{display:block;color:var(--muted);font-size:.8rem}
-#list button{padding:5px 11px;font-size:.84rem}
+.who small{display:block;color:var(--muted);font-size:.79rem}
+#list button{padding:5px 12px;font-size:.83rem;border-radius:99px}
 .pager{justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 dialog{
   background:var(--card);color:var(--text);border:1px solid var(--line);
-  border-radius:16px;max-width:560px;width:calc(100% - 32px);padding:22px;box-shadow:var(--shadow)
+  border-radius:18px;max-width:560px;width:calc(100% - 32px);padding:22px;box-shadow:var(--shadow)
 }
-dialog::backdrop{background:rgba(6,8,14,.62)}
+dialog::backdrop{background:rgba(6,8,14,.65)}
 #toast{
   position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
-  background:var(--text);color:var(--bg);padding:9px 16px;border-radius:10px;
-  opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;font-weight:500;z-index:20
+  background:var(--text);color:var(--bg);padding:9px 16px;border-radius:99px;
+  opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;font-weight:600;z-index:20
 }
 #toast.show{opacity:1}
-footer{margin-top:20px;font-size:.86rem}
+footer{margin-top:20px;font-size:.85rem}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <div class="brand">
-    <div class="logo" aria-hidden="true">FC</div>
+    <div class="logo-ring" aria-hidden="true"><div class="logo-inner">FC</div></div>
     <div>
       <h1>FollowCheck</h1>
       <div class="muted">Compare Instagram JSON exports locally in your browser.</div>
@@ -367,7 +383,9 @@ function compare() {
     fans: rows(followers, u => !following.has(u)),
     nfbAll: rows(following, u => !followers.has(u)),
     nfb: rows(following, u => !followers.has(u) && !state.whitelist.has(u)),
-    white
+    white,
+    followerSet: followers,
+    followingSet: following
   };
 }
 
@@ -457,7 +475,11 @@ function renderList(d = compare()) {
 
   $('list').replaceChildren(...slice.map(({ u, t }) => {
     const li = el('li');
-    li.append(el('span', initials(u), 'avatar'));
+    const isMutual = d.followerSet.has(u) && d.followingSet.has(u);
+    const ring = el('span', undefined, isMutual ? 'ring mutual' : 'ring');
+    ring.append(el('span', initials(u), 'avatar'));
+    li.append(ring);
+
     const who = el('div', undefined, 'who');
     let name;
     if (isHandle(u)) {
@@ -466,13 +488,16 @@ function renderList(d = compare()) {
       name.target = '_blank';
       name.rel = 'noopener noreferrer';
     } else name = el('strong', u);
-    who.append(name, el('small', formatDate(t) || 'Timestamp unavailable'));
+    const meta = formatDate(t) || 'Timestamp unavailable';
+    who.append(name, el('small', isMutual ? 'Mutual • ' + meta : meta));
+
     const copy = el('button', 'Copy');
     copy.type = 'button';
     copy.dataset.copy = u;
     copy.setAttribute('aria-label', 'Copy username ' + u);
+
     const listed = state.whitelist.has(u);
-    const toggle = el('button', listed ? 'Remove from whitelist' : 'Whitelist');
+    const toggle = el('button', listed ? 'Whitelisted' : 'Whitelist');
     toggle.type = 'button';
     toggle.dataset.white = u;
     li.append(who, copy, toggle);
